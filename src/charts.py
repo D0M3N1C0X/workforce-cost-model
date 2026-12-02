@@ -144,7 +144,7 @@ def fte_paths(months, actual, scenarios, title):
     colours = ["--s1", "--s2", "--s3"]
     body = [f'<text x="24" y="34" class="title">{escape(title)}</text>',
             '<text x="24" y="54">Month-end FTE, all four entities: FY2026 actual, then FY2027 by scenario</text>']
-    legend = [("FY2026 actual", "--base")] + list(zip(scenarios, colours))
+    legend = [("FY2026 actual", "--base")] + list(zip(scenarios, colours, strict=True))
     lx = L
     for name, c in legend:
         body.append(f'<rect x="{lx}" y="66" width="18" height="3" fill="var({c})"/><text x="{lx + 24}" y="71">{escape(name)}</text>')
@@ -158,7 +158,7 @@ def fte_paths(months, actual, scenarios, title):
     body.append(f'<line x1="{x(11):.1f}" x2="{x(11):.1f}" y1="{T - 6}" y2="{H - B}" stroke="var(--axis)"/>')
     body.append(f'<path d="{_path([(x(i), y(v)) for i, v in enumerate(actual)])}" fill="none" stroke="var(--base)" stroke-width="2"/>')
     ends = []
-    for (name, series), c in zip(scenarios.items(), colours):
+    for (name, series), c in zip(scenarios.items(), colours, strict=True):
         pts = [(x(11), y(actual[-1]))] + [(x(12 + i), y(v)) for i, v in enumerate(series)]
         body.append(f'<path d="{_path(pts)}" fill="none" stroke="var({c})" stroke-width="2" stroke-linejoin="round"/>')
         for i, v in enumerate(series):
@@ -167,7 +167,7 @@ def fte_paths(months, actual, scenarios, title):
         ends.append((y(series[-1]), name, series[-1], c))
     ends.sort()
     last_y = -99
-    for yy, name, v, c in ends:
+    for yy, _name, v, c in ends:
         yy = max(yy, last_y + 15)
         body.append(f'<circle cx="{x(n - 1):.1f}" cy="{y(v):.1f}" r="4" fill="var({c})" stroke="var(--surface)" stroke-width="2"/>')
         body.append(f'<text x="{x(n - 1) + 10:.1f}" y="{yy + 4:.1f}" class="val">{v:,.0f}</text>')
@@ -185,7 +185,7 @@ def forecast_errors(ahead, series, title, subtitle):
     colours = ["--s1", "--s2", "--muted"]
     body = [f'<text x="24" y="34" class="title">{escape(title)}</text>', f'<text x="24" y="54">{escape(subtitle)}</text>']
     lx = L
-    for (name, _), c in zip(series.items(), colours):
+    for (name, _), c in zip(series.items(), colours, strict=True):
         body.append(f'<rect x="{lx}" y="66" width="18" height="3" fill="var({c})"/><text x="{lx + 24}" y="71">{escape(name)}</text>')
         lx += 40 + 7 * len(name)
     step = 0.01 if hi <= 0.08 else 0.02
@@ -197,10 +197,10 @@ def forecast_errors(ahead, series, title, subtitle):
     for a in ahead:
         body.append(f'<text x="{x(a):.1f}" y="{H - 22}" text-anchor="middle" class="muted">{a}</text>')
     body.append(f'<text x="{(L + W - R) / 2:.1f}" y="{H - 6}" text-anchor="middle" class="muted">months ahead</text>')
-    for (name, vals), c in zip(series.items(), colours):
-        body.append(f'<path d="{_path([(x(a), y(v)) for a, v in zip(ahead, vals)])}" fill="none" stroke="var({c})" '
+    for (name, vals), c in zip(series.items(), colours, strict=True):
+        body.append(f'<path d="{_path([(x(a), y(v)) for a, v in zip(ahead, vals, strict=True)])}" fill="none" stroke="var({c})" '
                     'stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>')
-        for a, v in zip(ahead, vals):
+        for a, v in zip(ahead, vals, strict=True):
             body.append(f'<circle cx="{x(a):.1f}" cy="{y(v):.1f}" r="7" fill="transparent">'
                         f'<title>{escape(name)}, {a} months ahead: {v * 100:.1f}% off on average</title></circle>')
         e = len(vals) - 1

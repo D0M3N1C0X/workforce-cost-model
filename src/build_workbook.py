@@ -363,7 +363,7 @@ class Model:
         R = self.refs
         blue, black = font(BLUE), font()
         for i, row in enumerate(r[inputs].itertuples(index=False), start=2):
-            for n, v in zip(inputs, row):
+            for n, v in zip(inputs, row, strict=True):
                 cell = ws[f"{c[n]}{i}"]
                 if n in ("hire_date", "exit_date"):
                     cell.value = None if pd.isna(v) else v.to_pydatetime().date()
@@ -389,7 +389,7 @@ class Model:
                 cell.value = formula
                 cell.font = black
                 cell.number_format = fmts[n]
-        for n, letter in c.items():
+        for letter in c.values():
             ws.column_dimensions[letter].width = 13
         ws.column_dimensions[c["department"]].width = 18
         ws.freeze_panes = "B2"
@@ -426,7 +426,7 @@ class Model:
         months = [col(k) for k in range(3, 15)]           # C..N FTE
         cmonths = [col(k) for k in range(17, 29)]         # Q..AB cost
         put(ws, "A4", "Month end", bold=True)
-        for j, (a, b) in enumerate(zip(months, cmonths)):
+        for j, (a, b) in enumerate(zip(months, cmonths, strict=True)):
             put(ws, f"{a}4", f"=EOMONTH({self.refs['fy26_start']},{j})", fmt=MONTH, bold=True, align="right")
             put(ws, f"{b}4", f"={a}4", fmt=MONTH, bold=True, align="right")
         header(ws, 5, ["Entity", "Department"] + ["FTE"] * 12 + ["Average FTE", ""] + ["Cost"] * 12 + ["Total cost"])
@@ -437,7 +437,7 @@ class Model:
             self.act_rows[(cty, d)] = row
             put(ws, f"A{row}", cty, color=BLUE)
             put(ws, f"B{row}", d, color=BLUE)
-            for j, (a, b) in enumerate(zip(months, cmonths), start=1):
+            for j, (a, b) in enumerate(zip(months, cmonths, strict=True), start=1):
                 put(ws, f"{a}{row}", f"=SUMIFS({self.rng('fte')},{self.cell_criteria(row)},{self.when(f'{a}$4')})", fmt=FTE)
                 put(ws, f"{b}{row}", f"=SUMIFS({self.rng('loaded_cost')},{self.cell_criteria(row)},{self.when(f'{a}$4')})/12",
                     fmt=EURK)
@@ -466,7 +466,7 @@ class Model:
         mcols = [col(k) for k in range(6, 18)]        # F..Q FTE
         ccols = [col(k) for k in range(20, 32)]       # T..AE cost
         put(ws, "E4", "Month", bold=True)
-        for j, (a, b) in enumerate(zip(mcols, ccols), start=1):
+        for j, (a, b) in enumerate(zip(mcols, ccols, strict=True), start=1):
             put(ws, f"{a}4", j, bold=True, align="right")
             put(ws, f"{b}4", j, bold=True, align="right")
         header(ws, 5, ["Entity", "Department", "Opening FTE", "Cost per FTE", "Growth"] + ["FTE"] * 12
@@ -483,7 +483,7 @@ class Model:
             put(ws, f"D{row}", f"=SUMIFS({self.rng('loaded_cost')},{self.cell_criteria(row)},{self.when(opening)})/C{row}",
                 fmt=EUR)
             put(ws, f"E{row}", f"=INDEX({self.refs['growth26']},MATCH(B{row},{self.refs['depts']},0))", fmt=PCT1)
-            for a, b in zip(mcols, ccols):
+            for a, b in zip(mcols, ccols, strict=True):
                 put(ws, f"{a}{row}", f"=$C{row}*(1+$E{row}*{a}$4/12)", fmt=FTE)
                 put(ws, f"{b}{row}", f"={a}{row}*$D{row}/12", fmt=EURK)
             put(ws, f"R{row}", f"=AVERAGE(F{row}:Q{row})", fmt=FTE, bold=True)
@@ -607,7 +607,7 @@ class Model:
             drv = self.drv_rows[(cty, d)]
             fr, lr, hr, cr, kr = row, row + 1, row + 2, row + 3, row + 4
             blocks[cty].append((fr, cr, kr, hr))
-            for rr, label in zip((fr, lr, hr, cr, kr), ("FTE", "Leavers", "Hires", "Payroll cost", "Hiring cost")):
+            for rr, label in zip((fr, lr, hr, cr, kr), ("FTE", "Leavers", "Hires", "Payroll cost", "Hiring cost"), strict=True):
                 put(ws, f"A{rr}", cty, color=BLUE)
                 put(ws, f"B{rr}", d, color=BLUE)
                 put(ws, f"C{rr}", label, bold=label == "FTE")
@@ -657,7 +657,7 @@ class Model:
             ent_row = f"MATCH(\"{cty}\",{self.refs['ent']},0)"
             tf, tc, tr, tk, th = row, row + 1, row + 2, row + 3, row + 4
             for rr, label in zip((tf, tc, tr, tk, th), ("Total FTE", "Payroll cost", "Pay-equity remediation",
-                                                         "Hiring cost", "Hires")):
+                                                         "Hiring cost", "Hires"), strict=True):
                 put(ws, f"A{rr}", cty, bold=True)
                 put(ws, f"C{rr}", label, bold=True)
             for a in ["D"] + months:
@@ -739,7 +739,7 @@ class Model:
             fr, lr, hr, cr, kr = row, row + 1, row + 2, row + 3, row + 4
             self.ol_rows[(cty, d)] = (fr, lr, hr, cr, kr)
             blocks[cty].append((fr, lr, hr, cr, kr))
-            for rr, label in zip((fr, lr, hr, cr, kr), ("FTE", "Leavers", "Hires", "Payroll cost", "Hiring cost")):
+            for rr, label in zip((fr, lr, hr, cr, kr), ("FTE", "Leavers", "Hires", "Payroll cost", "Hiring cost"), strict=True):
                 put(ws, f"A{rr}", cty, color=BLUE)
                 put(ws, f"B{rr}", d, color=BLUE)
                 put(ws, f"C{rr}", label, bold=label == "FTE")
@@ -755,7 +755,7 @@ class Model:
             prev = "D"
             for a in months:
                 earlier = "E" if prev == "D" else prev
-                actual = lambda x, a=a: f"SUMIFS({self.ya(x)},{crit},{self.ya('C')},{a}$5)"  # noqa: E731
+                actual = lambda x, a=a, crit=crit: f"SUMIFS({self.ya(x)},{crit},{self.ya('C')},{a}$5)"
                 put(ws, f"{a}{lr}", f"=IF({a}$5<={kk},{actual('E')},{prev}{fr}*$R{fr})", fmt=FTE)
                 put(ws, f"{a}{hr}", (f"=IF({a}$5<={kk},{actual('F')},"
                                      f"IF({a}$5>{tth},INDEX($E{lr}:{earlier}{lr},{a}$5-{tth}),$D{fr}*$R{fr})*{repl}"
@@ -784,8 +784,8 @@ class Model:
         row += 1
         for cty in C.ENTITIES:
             rows = dict(zip(("Total FTE", "Leavers", "Hires", "Payroll cost", "Hiring cost"),
-                            range(row, row + 5)))
-            for (label, rr), j in zip(rows.items(), range(5)):
+                            range(row, row + 5), strict=True))
+            for (label, rr), j in zip(rows.items(), range(5), strict=True):
                 put(ws, f"A{rr}", cty, bold=True)
                 put(ws, f"C{rr}", label, bold=True)
                 cols = ["D"] + months if j == 0 else months
@@ -833,7 +833,7 @@ class Model:
             ofr, olr, ohr, ocr, _ = self.ol_rows[(cty, d)]
             fr, lr, hr, cr, kr = row, row + 1, row + 2, row + 3, row + 4
             blocks[cty].append((fr, lr, hr, cr, kr))
-            for rr, label in zip((fr, lr, hr, cr, kr), ("FTE", "Leavers", "Hires", "Payroll cost", "Hiring cost")):
+            for rr, label in zip((fr, lr, hr, cr, kr), ("FTE", "Leavers", "Hires", "Payroll cost", "Hiring cost"), strict=True):
                 put(ws, f"A{rr}", cty, color=BLUE)
                 put(ws, f"B{rr}", d, color=BLUE)
                 put(ws, f"C{rr}", label, bold=label == "FTE")
@@ -873,8 +873,8 @@ class Model:
             row += 5
         row += 1
         for cty in C.ENTITIES:
-            rows = dict(zip(("Total FTE", "Leavers", "Hires", "Payroll cost", "Hiring cost"), range(row, row + 5)))
-            for (label, rr), j in zip(rows.items(), range(5)):
+            rows = dict(zip(("Total FTE", "Leavers", "Hires", "Payroll cost", "Hiring cost"), range(row, row + 5), strict=True))
+            for (label, rr), j in zip(rows.items(), range(5), strict=True):
                 put(ws, f"A{rr}", cty, bold=True)
                 put(ws, f"C{rr}", label, bold=True)
                 for a in (["D"] + months if j == 0 else months):
@@ -1110,8 +1110,8 @@ class Model:
         line.add_data(Reference(ws, min_col=3, max_col=3 + len(C.SCENARIOS), min_row=hdr, max_row=r - 1),
                       titles_from_data=True)
         line.set_categories(Reference(ws, min_col=2, min_row=hdr + 1, max_row=r - 1))
-        colours = ["1B2430", "2A78D6", "EB6834", "1BAF7A", "EDA100"]
-        for s_, c_ in zip(line.series, colours):
+        colours = ["1B2430", "2A78D6", "EB6834", "1BAF7A", "EDA100", "7E57C2"]   # actual, then one per scenario
+        for s_, c_ in zip(line.series, colours, strict=True):
             s_.graphicalProperties.line.solidFill = c_
             s_.graphicalProperties.line.width = 22000
             s_.smooth = False
