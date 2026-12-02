@@ -2,7 +2,6 @@
 Writes reports/cfo_memo.md and its figures: the read-out a finance director would get.
 Every figure comes from model.run(), the same results the workbook reconciles against.
 """
-import pandas as pd
 
 import backtest
 import charts
@@ -368,7 +367,7 @@ def write(o: dict) -> dict:
                 m(v.plan_hiring_cost, 2), ms(v.plan_vs_outlook)] for c, v in osum.iterrows()], "lrrrrrr"))
     add("")
     biggest = pcells.sort_values("monthly_hires", ascending=False).head(3)
-    add(f"*Targets against June 2026: "
+    add("*Targets against June 2026: "
         + listing(f"{d} {signed(g, 0)}" for d, g in C.PLAN_TARGET.items() if g) + ", the rest flat (illustrative). "
         f"Searches opened after the {closed_to:%B} close fill posts {C.TIME_TO_HIRE} months later; until then the "
         "outlook's backfills arrive. From then, the same hires each month: (target - FTE × q^n) × a / (1 - q^n), "
@@ -382,7 +381,7 @@ def write(o: dict) -> dict:
     add(f"1. **Set the FY2027 budget at the base case plus pay-equity remediation, {m(equity['fy27_cost'])}.** "
         "The first pay-transparency reports cover 2026 pay and are due in June 2027; gaps that are neither "
         "justified nor closed within six months lead to a joint pay assessment.")
-    gap_month = next(i for i, (a, b) in enumerate(zip(a_fte, b_fte)) if a > b * 1.02)
+    gap_month = next(i for i, (a, b) in enumerate(zip(a_fte, b_fte, strict=True)) if a > b * 1.02)
     add(f"2. **Control headcount by position, month by month.** The FY2026 overrun was volume, and actual FTE "
         f"was already more than 2% above plan by {model.FY26[gap_month]:%B %Y}.")
     add("3. **Treat a hiring freeze as an operating decision.** It saves money only by ending the year "

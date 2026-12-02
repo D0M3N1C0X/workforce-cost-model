@@ -38,7 +38,7 @@ def sample(per_cell: int, seed: int):
     import model
     r = model.roster()
     parts = []
-    for (c, d), g in r.groupby(["country", "department"]):
+    for (_c, _d), g in r.groupby(["country", "department"]):
         stay = g[(g["hire_date"] <= model.OPENING) & (g["exit_date"].isna())]
         left = g[g["exit_date"].notna()]
         join = g[g["hire_date"] > model.OPENING]

@@ -1,0 +1,10 @@
+# The portfolio's shared lint rules (see pay-transparency-readiness-kit): errors, imports, likely bugs.
+line-length = 120
+target-version = "py312"
+src = ["src", "tests"]
+
+[lint]
+select = ["E", "F", "W", "I", "B"]
+# Named one-line lambdas are the house style for small local helpers.
+# Long lines are not enforced here: most are formula and chart strings, clearer whole than wrapped.
+ignore = ["E731", "E501"]
