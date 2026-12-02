@@ -129,5 +129,6 @@ A forecast is only worth what it would have got right. So the base case's rules 
 - **Month-end population.** FTE and cost are counted on the payroll at each month end, from hire and exit dates.
 - **Simplifications, stated.** Salaries as at 30 June 2026 apply to every month; bonus is paid at target; TFR accrues on base pay; one cap and one exchange rate apply to the whole year; overtime, leave and benefits in kind are not modelled. Full list in [docs/method.md](../docs/method.md).
 - **Closed months are synthetic.** The July-October actuals are written by `src/ytd.py` from the June 2026 population with drivers that depart from the plan on purpose; they show the method, not a fact.
+- **2027 ceilings not yet in the forecast.** Germany's and Poland's ceilings for 2027 are published (€106,200 and €76,500 a year in Germany, 300,990 PLN in Poland); applied from January 2027 they would add about €91k in Munich and €24k in Kraków to FY2027, 0.06% of the base case. Spain's 2027 ceiling is not yet published; Italy's rates have no ceiling in this model.
 - **Not payroll or tax advice.** Rates and caps carry their source and status in [docs/verification.md](../docs/verification.md).
 

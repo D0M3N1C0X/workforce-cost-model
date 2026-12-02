@@ -234,3 +234,12 @@ def test_outlook_variance_is_volume_plus_rate(out):
     s = out["outlook_summary"]
     assert ((s["volume"] + s["rate"] - s["variance"]).abs() < 1e-6).all()
     assert s["plan_vs_outlook"].sum() > 0
+
+
+def test_2027_ceilings_only_raise_cost_where_a_ceiling_rose():
+    # Germany and Poland raise their ceilings for 2027; Italy has none here and Spain's is not yet published.
+    r = model.roster()
+    extra = model.ceilings_2027(r)
+    assert extra["DE"] > 0 and extra["PL"] > 0
+    assert extra["IT"] == 0 and extra["ES"] == 0
+    assert C.DE_CAP_PENSION == 101_400          # the 2026 rules are put back afterwards

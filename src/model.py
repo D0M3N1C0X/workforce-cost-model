@@ -171,6 +171,21 @@ def loaded_factor(country: str) -> float:
     raise ValueError(f"no employer-cost rules for {country}")
 
 
+def ceilings_2027(r: pd.DataFrame) -> pd.Series:
+    """What the 2027 contribution ceilings add to a year of the roster's employer cost, by entity: the same people
+    and pay, priced with C.CAPS_2027 instead of the 2026 ceilings. Not in the forecast; the memo reports it."""
+    old = {k: getattr(C, k) for k in C.CAPS_2027}
+    try:
+        for k, v in C.CAPS_2027.items():
+            setattr(C, k, v)
+        cost = [sum(v for k, v in E.items(c, g, b).items() if k != "tfr")
+                for c, g, b in zip(r["country"], r["gross"], r["base"], strict=True)]
+    finally:
+        for k, v in old.items():
+            setattr(C, k, v)
+    return (pd.Series(cost, index=r.index) - r["employer_social"]).groupby(r["country"]).sum()
+
+
 def fx_factor(country: str, eur_pln: float) -> float:
     """Polish pay is set in zloty: its euro cost scales with the exchange rate (every Polish rule is in PLN)."""
     return C.EUR_PLN / eur_pln if country == "PL" else 1.0

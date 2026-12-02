@@ -411,6 +411,14 @@ def write(o: dict) -> dict:
         "benefits in kind are not modelled. Full list in [docs/method.md](../docs/method.md).")
     add(f"- **Closed months are synthetic.** The July-{closed_to:%B} actuals are written by `src/ytd.py` from the "
         "June 2026 population with drivers that depart from the plan on purpose; they show the method, not a fact.")
+    c27 = model.ceilings_2027(o["roster"])
+    half = c27 / 2                                           # January to June 2027, half of FY2027
+    add(f"- **2027 ceilings not yet in the forecast.** Germany's and Poland's ceilings for 2027 are published "
+        f"(€{C.CAPS_2027['DE_CAP_PENSION']:,} and €{C.CAPS_2027['DE_CAP_HEALTH']:,} a year in Germany, "
+        f"{C.CAPS_2027['PL_CAP_PLN']:,} PLN in Poland); applied from January 2027 they would add about "
+        f"{k(half.get('DE', 0))} in Munich and {k(half.get('PL', 0))} in Kraków to FY2027, "
+        f"{pct(half.sum() / base['fy27_cost'], 2)} of the base case. Spain's 2027 ceiling is not yet "
+        "published; Italy's rates have no ceiling in this model.")
     add("- **Not payroll or tax advice.** Rates and caps carry their source and status in "
         "[docs/verification.md](../docs/verification.md).")
     add("")
