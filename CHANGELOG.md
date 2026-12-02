@@ -6,6 +6,12 @@ What changed in each release. Format: [Keep a Changelog](https://keepachangelog.
 
 ### Added
 
+- **The 2027 contribution ceilings, measured.** Germany's (€106,200 pension, €76,500 health; Bundesrat Drucksache
+  576/26) and Poland's (300,990 PLN; Monitor Polski 2026 poz. 1098) are read at the source and kept in
+  `config.CAPS_2027`. The forecast still prices all of FY2027 on the 2026 rules; `model.ceilings_2027` computes what
+  the new ceilings would add, and the memo's limits say it: about €91k in Munich and €24k in Kraków from January to
+  June 2027, 0.06% of the base case. Spain's 2027 base máxima is not yet published. Register rows W05b, W22b.
+
 - **A Backtest sheet in the workbook**: the forecast run at each FY2026 month end, with actual, last month carried
   forward and budget live from Actuals FY26 and Budget FY26, the errors and the coverage counts as formulas, and
   the FY2027 range. Reconciliation checks: 1,649 → 1,696, all matching after a LibreOffice recalculation. New

@@ -57,6 +57,12 @@ DE_ACCIDENT = 0.0108     # Berufsgenossenschaft: 2025 average of the trade assoc
 DE_CAP_PENSION = 101_400  # annual contribution ceiling, pension and unemployment (8,450 a month)
 DE_CAP_HEALTH = 69_750    # annual contribution ceiling, health and long-term care (5,812.50 a month)
 
+# 2027 ceilings, published but not applied: the model prices all of FY2027 on the 2026 rules (one cap a year). The
+# memo states what they would add from January 2027 (model.ceilings_2027). Spain's 2027 base máxima is not out yet.
+CAPS_2027 = {"DE_CAP_PENSION": 106_200,   # Sozialversicherungsrechengrößen-Verordnung 2027, BR-Drs. 576/26
+             "DE_CAP_HEALTH": 76_500,     # same, § 3 (6,375 a month)
+             "PL_CAP_PLN": 300_990}       # M.P. 2026 poz. 1098 (30 x 10,033 PLN)
+
 # Spain (2026, Orden PJC/297/2026): employer shares, Régimen General, open-ended contract.
 ES_COMMON = 0.2360       # contingencias comunes
 ES_MEI = 0.0075          # mecanismo de equidad intergeneracional
