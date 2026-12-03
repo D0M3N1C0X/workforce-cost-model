@@ -6,6 +6,21 @@ What changed in each release. Format: [Keep a Changelog](https://keepachangelog.
 
 ### Added
 
+- **Payroll cash, month by month** (memo section 7, `src/cash.py`, `reports/payroll_cash.csv`): the outlook's
+  accrual re-timed on each country's payroll calendar. Italy's thirteenth and fourteenth (CCNL Terziario), Spain's
+  two pagas extraordinarias, the bonus paid once in September, contributions a month later in Italy, Poland and
+  Spain and the same month in Germany, Milan's TFR to the INPS Treasury Fund, and Poland's calendar-year cap
+  applied employee by employee. September 2026 pays €22.0M against €15.8M accrued; by December cash runs €7.4M
+  ahead of the P&L. Register rows W37-W45, each with its status; recommendation 9.
+- **2027 rates rechecked on 3 December 2026** (W46-W50): Polish minimum wage 4,950 PLN, German pension 18.6% and
+  average additional health contribution 2.9% unchanged, the care reform bill pending; Spain's and Italy's 2027
+  figures not yet published. Listed, not applied.
+- **For the people who use it:** [docs/playbook.md](docs/playbook.md), the people-cost year for FP&A and HR
+  (calendar, reading the results, the CFO's questions, pitfalls); a method section for the cash view; four forms
+  in English and Italian in [templates/](templates/) (assumptions sign-off, monthly re-forecast pack, position
+  request, payroll cash calendar); and a [one-page brief](deliverables/brief.pdf) for the budget meeting, built
+  from the model and checked by tests to fit one A4 page.
+
 - **The 2027 contribution ceilings, measured.** Germany's (€106,200 pension, €76,500 health; Bundesrat Drucksache
   576/26) and Poland's (300,990 PLN; Monitor Polski 2026 poz. 1098) are read at the source and kept in
   `config.CAPS_2027`. The forecast still prices all of FY2027 on the 2026 rules; `model.ceilings_2027` computes what
@@ -23,6 +38,10 @@ What changed in each release. Format: [Keep a Changelog](https://keepachangelog.
   better than the month carried forward (0.8% and 4.9%): hiring, not leavers, moves this payroll. An interval
   from leavers alone covered 1 of 9 runs; adding the hiring pace seen so far, 6 of 9. FY2027: €192.9M, 90% range
   €184.4M to €207.0M.
+
+### Changed
+
+- Memo sections renumbered: Recommendations is now 8, Method and limits 9.
 
 ## [2.1.0] - 2026-11-08
 

@@ -3,6 +3,7 @@ from pathlib import Path
 
 import build_memo as B
 import build_workbook
+import cash
 import config as C
 import model
 
@@ -18,6 +19,7 @@ def test_readme_quotes_current_figures(out, tmp_path):
     snap = r[model.active(r, model.CLOSING)]
     per_fte = {c: g["loaded_cost"].sum() / g["fte"].sum() for c, g in snap.groupby("country")}
     full_year = sum(C.REMEDIATION[c] * model.loaded_factor(c) for c in C.ENTITIES)
+    cs = cash.summary(cash.monthly(out))
     n_checks = len(build_workbook.build(out, tmp_path / "m.xlsx").checks)
     expected = [
         f"FY2026 closed {B.m(ve['variance'].sum())} ({B.pct(ve['variance'].sum() / ve['budget_cost'].sum())}) "
@@ -42,6 +44,8 @@ def test_readme_quotes_current_figures(out, tmp_path):
         f"a higher cost per FTE adds {B.m(f['os_all']['rate'], 2)}",
         f"takes {f['plan_monthly']:,.0f} hires a month from",
         f"adds {B.m(f['os_all']['plan_vs_outlook'], 2)} to the outlook's payroll",
+        f"pays {B.m(cs['peak_cash'])}\nagainst {B.m(cs['by_month'].loc[cash.BONUS_MONTH, 'accrual'])} accrued",
+        f"cash runs {B.m(cs['max_ahead'])} ahead of the P&L",
     ]
     missing = [e for e in expected if e not in README]
     assert not missing, f"README is out of date: {missing}"

@@ -17,6 +17,7 @@
 - **Collective renewals and a stronger zloty would add €4.45M**, to €197.3M: renewals of 1.5% in Italy from November, 2.0% in Germany from January and 1.0% in Spain from January, and 4.00 zloty to the euro instead of 4.2568, which alone adds €3.12M to Polish pay set in zloty.
 - **After October, FY2027 is heading for €193.1M, €0.18M over budget, for the wrong reasons.** 10 fewer FTE than planned on average save €0.60M; a higher cost per FTE adds €0.77M, 74% of it in Kraków. More leavers also lift recruitment to €2.28M (€0.31M over budget).
 - **Landing on the June 2027 headcount plan, 3,433 FTE, takes 64 hires a month from January** and adds €1.15M to the outlook's payroll: searches for those posts have to open now.
+- **The bank does not see a twelfth a month.** Sep 2026 pays €22.0M (bonus), December €18.5M (Italy's tredicesima, Spain's paga extra) against €16.1M accrued on average; by Dec 2026 cash runs €7.4M ahead of the P&L (section 7).
 
 ## 1. FY2026: where the budget went
 
@@ -112,7 +113,29 @@ A forecast is only worth what it would have got right. So the base case's rules 
 
 *Targets against June 2026: Customer Service −3%, Tech +10% and Sales +5%, the rest flat (illustrative). Searches opened after the October close fill posts 2 months later; until then the outlook's backfills arrive. From then, the same hires each month: (target - FTE × q^n) × a / (1 - q^n), with a the monthly attrition, q = 1 - a and n the months left. The largest asks: Customer Service in Poland, 8.3 a month, Customer Service in Italy, 6.7 a month and Customer Service in Germany, 5.5 a month.*
 
-## 7. Recommendations
+## 7. Payroll cash, month by month
+
+The P&L accrues a twelfth of the year in every month; the bank pays on each country's payroll calendar. FY2027 pays €192.5M against €193.1M accrued, but not evenly: **Sep 2026 pays €22.0M, €6.2M more than it accrues**, and by Dec 2026 cash has run €7.4M ahead of the P&L, a gap the second half of the year gives back. Over the year cash is €0.56M below the accrual: FY2027's bonus, paid after it closes, is larger than FY2026's, and June 2027's contributions leave in July.
+
+| Month | P&L accrual | Payroll cash | Difference | Cumulative |
+|---|---:|---:|---:|---:|
+| Jul 2026 (closed) | €15.8M | €17.2M | +€1.37M | +€1.37M |
+| Aug 2026 (closed) | €15.8M | €15.1M | −€0.76M | +€0.62M |
+| Sep 2026 (closed) | €15.8M | €22.0M | +€6.15M | +€6.77M |
+| Oct 2026 (closed) | €15.8M | €15.5M | −€0.32M | +€6.46M |
+| Nov 2026 | €15.8M | €14.1M | −€1.71M | +€4.75M |
+| Dec 2026 | €15.8M | €18.5M | +€2.67M | +€7.42M |
+| Jan 2027 | €16.3M | €15.5M | −€0.87M | +€6.55M |
+| Feb 2027 | €16.4M | €14.7M | −€1.70M | +€4.84M |
+| Mar 2027 | €16.4M | €14.7M | −€1.70M | +€3.14M |
+| Apr 2027 | €16.4M | €14.7M | −€1.70M | +€1.44M |
+| May 2027 | €16.4M | €14.7M | −€1.70M | −€0.26M |
+| Jun 2027 | €16.4M | €16.0M | −€0.30M | −€0.56M |
+| **FY2027** | **€193.1M** | **€192.5M** | **−€0.56M** |  |
+
+*Why the months differ. Sep 2026: FY2026's bonus, paid once after the year closes (illustrative month), with its contributions the same month in Germany and the next elsewhere. Dec 2026: Italy's tredicesima and Spain's Christmas paga extraordinaria. Jul 2026: Italy's quattordicesima, and June's Italian and Polish contributions. Jun 2027: Spain's second paga. The months between pay a fourteenth of annual base in Milan and Barcelona and no bonus anywhere, so cash runs below the accrual. In Kraków, pension and disability contributions stop once a high earner's pay reaches the annual cap (79 people above it), so autumn pays less and January more. Contributions are paid by the 16th of the following month in Italy (F24), the 15th in Poland (ZUS), the third-last banking day of the same month in Germany, and the following month in Spain; Milan's TFR goes monthly to the INPS Treasury Fund or the employee's pension fund. Taxes and employee contributions withheld from pay leave later still and are not in these figures. Rules, sources and status in [docs/verification.md](../docs/verification.md); the figures by entity in [payroll_cash.csv](payroll_cash.csv).*
+
+## 8. Recommendations
 
 1. **Set the FY2027 budget at the base case plus pay-equity remediation, €194.1M.** The first pay-transparency reports cover 2026 pay and are due in June 2027; gaps that are neither justified nor closed within six months lead to a joint pay assessment.
 2. **Control headcount by position, month by month.** The FY2026 overrun was volume, and actual FTE was already more than 2% above plan by August 2025.
@@ -122,8 +145,9 @@ A forecast is only worth what it would have got right. So the base case's rules 
 6. **Re-forecast every month from the run-rate.** After October the year is close to budget only because vacancies hide a rising cost per FTE; Kraków's pay drift needs an answer before the January review.
 7. **Open the plan's searches now.** A post opened after the October close is filled in January at the earliest.
 8. **Budget a range, not a point: €184.4M to €207.0M for FY2027.** Hiring pace, not attrition, decides where in it the year lands; review it with the monthly re-forecast.
+9. **Fund the cash, not the accrual.** Treasury should plan for €22.0M in Sep 2026 and up to €7.4M paid ahead of the P&L by Dec 2026; a monthly cash forecast built from a twelfth of the budget misses both.
 
-## 8. Method and limits
+## 9. Method and limits
 
 - **Two engines, one answer.** Every figure is computed in pandas and again by live formulas in [the workbook](../deliverables/workforce_cost_model.xlsx); its Reconciliation sheet checks each pair, and CI recalculates the workbook with LibreOffice.
 - **Month-end population.** FTE and cost are counted on the payroll at each month end, from hire and exit dates.

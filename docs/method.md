@@ -162,6 +162,31 @@ or above its target even without hiring, and the plan says so rather than propos
 cost per hire. The workbook writes h as one formula with `POWER`, and the Reconciliation sheet
 checks it for every cell.
 
+## Payroll cash, month by month
+
+`src/cash.py`; cfo_memo section 7; `reports/payroll_cash.csv`. The model accrues a twelfth of the year in every
+month. Treasury pays on each country's payroll calendar, so the cash view takes the outlook's monthly accrual by
+entity (actuals to the closed month, then the re-forecast) and re-times it, item by item.
+
+1. **Split the accrual** into base pay, bonus, employer contributions and TFR, by the shares of the June 2026
+   population (`cash.shares`).
+2. **Base pay** follows the number of salaries: a normal month pays 12/14 of the accrual in Italy and Spain, and
+   the extra salaries add 12/14 each in their months (Italy: July and December; Spain: December and June). The
+   twelve months still sum to twelve twelfths. Germany and Poland pay twelve.
+3. **Bonus** is paid once, in `BONUS_MONTH` (September), at FY2026's accrued amount; FY2027's bonus is paid after
+   the year and is a liability at 30 June 2027.
+4. **Contributions** are the entity's employer rate on the pay paid, lagged by `CONTRIBUTION_LAG`: one month in
+   Italy, Poland and Spain, none in Germany. July's contributions are June 2026's. Spain computes them on the
+   prorated pagas, so they follow the accrual rather than the cash. In Poland a profile re-times them for the
+   calendar-year cap: employee by employee, pension and disability contributions stop once cumulative pay since
+   January reaches the cap (`cash.pl_cap_profile`).
+5. **TFR** in Italy goes monthly to the INPS Treasury Fund or a pension fund, a month later.
+
+What it does not do: taxes and employee contributions withheld from pay are paid to the state 10 to 20 days after
+the month and are left out, so the view is the employer's cost, not the whole cash cycle; the fourteenth is paid
+on July's headcount, not on the year it accrued over; bonus contributions in Poland ignore the cap. The rules and
+their status are W37-W45 in the [verification register](verification.md).
+
 ## Three engines, one answer
 
 A third engine runs in the browser: the [scenario simulator](https://d0m3n1c0x.github.io/workforce-cost-model/simulator/)
@@ -192,12 +217,13 @@ Stated here so a reviewer can judge them; each one is where a real budget would 
 
 - **One salary for the year.** The source has one salary per person, and the model applies it
   to every month of FY2026. There is no pay history.
-- **Bonus at target**, accrued evenly. No performance multiplier, no timing of payment.
+- **Bonus at target**, accrued evenly, no performance multiplier. Only the cash view times its payment.
 - **TFR on base pay only**, no revaluation of the fund and no transfer to pension funds.
 - **The Polish cap is applied to annualised pay.** In payroll it applies to pay in a calendar
   year, and contributions stop in the month the cap is reached. The model spreads them evenly,
   ignores that the fiscal year straddles two calendar years, and caps joiners and leavers on
-  their annualised pay rather than on what they earned in the year.
+  their annualised pay rather than on what they earned in the year. The cash view (above) re-times
+  the contributions for the calendar-year cap; the accrual does not.
 - **A client's staff in the simulator** start from today's run-rate (today's FTE at today's loaded cost, for a
   year), with one leavers rate and one growth rate for everyone: a snapshot carries no history.
 - **Ceilings the model leaves out**, which overstate the cost of high earners a little: the German accident

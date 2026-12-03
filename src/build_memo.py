@@ -4,6 +4,7 @@ Every figure comes from model.run(), the same results the workbook reconciles ag
 """
 
 import backtest
+import cash
 import charts
 import config as C
 import model
@@ -140,6 +141,12 @@ def write(o: dict) -> dict:
                 for row in fb[fb["month"] >= C.MERIT_MONTH].itertuples())
     full_year_equity = sum(C.REMEDIATION[c] * model.loaded_factor(c) for c in C.ENTITIES)
 
+    ct = cash.monthly(o)
+    cash.write_csv(ct)
+    cs = cash.summary(ct)
+    cb = cs["by_month"]
+    lab = [f"{t:%b %Y}" for t in fy27_months]
+
     L = []
     add = L.append
     add("# FY2027 people cost: Italy, Poland, Germany and Spain")
@@ -203,6 +210,10 @@ def write(o: dict) -> dict:
     add(f"- **Landing on the June 2027 headcount plan, {os_all['plan_target']:,.0f} FTE, takes "
         f"{f['plan_monthly']:,.0f} hires a month from {fy27_months[f['plan_first'] - 1]:%B}** and adds "
         f"{m(os_all['plan_vs_outlook'], 2)} to the outlook's payroll: searches for those posts have to open now.")
+    add(f"- **The bank does not see a twelfth a month.** {lab[cs['peak_month'] - 1]} pays {m(cs['peak_cash'])} "
+        f"(bonus), December {m(cb.loc[6, 'cash'])} (Italy's tredicesima, Spain's paga extra) against "
+        f"{m(cb['accrual'].mean())} accrued on average; by {lab[cs['max_ahead_month'] - 1]} cash runs "
+        f"{m(cs['max_ahead'])} ahead of the P&L (section 7).")
     add("")
 
     add("## 1. FY2026: where the budget went")
@@ -376,7 +387,39 @@ def write(o: dict) -> dict:
         + ".*")
     add("")
 
-    add("## 7. Recommendations")
+    add("## 7. Payroll cash, month by month")
+    add("")
+    add(f"The P&L accrues a twelfth of the year in every month; the bank pays on each country's payroll calendar. "
+        f"FY2027 pays {m(cs['cash_total'])} against {m(cs['accrual_total'])} accrued, but not evenly: "
+        f"**{lab[cs['peak_month'] - 1]} pays {m(cs['peak_cash'])}, {m(cs['peak_over_accrual'])} more than it "
+        f"accrues**, and by {lab[cs['max_ahead_month'] - 1]} cash has run {m(cs['max_ahead'])} ahead of the P&L, a "
+        "gap the second half of the year gives back. Over the year cash is "
+        f"{m(cs['accrual_total'] - cs['cash_total'], 2)} below the accrual: FY2027's bonus, paid after it closes, "
+        "is larger than FY2026's, and June 2027's contributions leave in July.")
+    add("")
+    add(table(["Month", "P&L accrual", "Payroll cash", "Difference", "Cumulative"],
+              [[lab[i - 1] + (" (closed)" if i <= f["k"] else ""), m(v.accrual), m(v.cash), ms(v.difference),
+                ms(v.cumulative)] for i, v in cb.iterrows()]
+              + [["**FY2027**", f"**{m(cs['accrual_total'])}**", f"**{m(cs['cash_total'])}**",
+                  f"**{ms(cs['cash_total'] - cs['accrual_total'])}**", ""]], "lrrrr"))
+    add("")
+    bm = cash.BONUS_MONTH
+    add(f"*Why the months differ. {lab[bm - 1]}: FY2026's bonus, paid once after the year closes "
+        f"(illustrative month), with its contributions the same month in Germany and the next elsewhere. "
+        f"{lab[5]}: Italy's tredicesima and Spain's Christmas paga extraordinaria. {lab[0]}: Italy's "
+        f"quattordicesima, and June's Italian and Polish contributions. {lab[11]}: Spain's second paga. "
+        "The months between pay a fourteenth of annual base in Milan and Barcelona and no bonus anywhere, so cash "
+        "runs below the accrual. In Kraków, pension and disability contributions stop once a high earner's pay "
+        f"reaches the annual cap ({f['above_cap']} people above it), so autumn pays less and January more. "
+        "Contributions are paid by the 16th of the following month in Italy (F24), the 15th in Poland (ZUS), the "
+        "third-last banking day of the same month in Germany, and the following month in Spain; Milan's TFR goes "
+        "monthly to the INPS Treasury Fund or the employee's pension fund. Taxes and employee contributions "
+        "withheld from pay leave later still and are not in these figures. Rules, sources and status in "
+        "[docs/verification.md](../docs/verification.md); the figures by entity in "
+        "[payroll_cash.csv](payroll_cash.csv).*")
+    add("")
+
+    add("## 8. Recommendations")
     add("")
     add(f"1. **Set the FY2027 budget at the base case plus pay-equity remediation, {m(equity['fy27_cost'])}.** "
         "The first pay-transparency reports cover 2026 pay and are due in June 2027; gaps that are neither "
@@ -396,9 +439,12 @@ def write(o: dict) -> dict:
         f"{fy27_months[f['plan_first'] - 1]:%B} at the earliest.")
     add(f"8. **Budget a range, not a point: {m(iv['pace_low'])} to {m(iv['pace_high'])} for FY2027.** Hiring "
         "pace, not attrition, decides where in it the year lands; review it with the monthly re-forecast.")
+    add(f"9. **Fund the cash, not the accrual.** Treasury should plan for {m(cs['peak_cash'])} in "
+        f"{lab[cs['peak_month'] - 1]} and up to {m(cs['max_ahead'])} paid ahead of the P&L by "
+        f"{lab[cs['max_ahead_month'] - 1]}; a monthly cash forecast built from a twelfth of the budget misses both.")
     add("")
 
-    add("## 8. Method and limits")
+    add("## 9. Method and limits")
     add("")
     add("- **Two engines, one answer.** Every figure is computed in pandas and again by live formulas in "
         "[the workbook](../deliverables/workforce_cost_model.xlsx); its Reconciliation sheet checks each pair, and "
