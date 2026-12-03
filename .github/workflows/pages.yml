@@ -36,6 +36,7 @@ jobs:
           cp reports/index.html site/index.html
           cp -r reports/figures site/figures
           cp deliverables/workforce_cost_model.xlsx site/
+          cp deliverables/brief.pdf deliverables/brief.html reports/payroll_cash.csv site/
           # the scenario simulator; no visit counter on this page
           mkdir -p site/simulator
           cp -R web/* site/simulator/

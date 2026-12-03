@@ -42,6 +42,11 @@ once the year is under way, where is it heading and how many people do we have t
 | **Collective renewals and a stronger zloty add €4.45M**, to €197.3M; the exchange rate alone adds €3.12M to Polish pay set in zloty. | **After October, FY2027 is heading for €193.1M, €0.18M over budget, for the wrong reasons**: 10 fewer FTE than planned save €0.60M, a higher cost per FTE adds €0.77M, most of it in Kraków. |
 | **Landing on the June 2027 headcount plan takes 64 hires a month from January** and adds €1.15M to the outlook's payroll. | **Read FY2027 as a range: €184.4M to €207.0M.** Run month by month through FY2026, the forecast's rules were 0.7% off a month ahead and 4.4% nine months ahead: far better than the budget, barely better than the last month carried forward. Hiring, not leavers, moves this payroll. |
 
+**The bank does not see a twelfth a month.** On each country's payroll calendar (Italy's fourteen salaries, Spain's
+pagas extraordinarias, the bonus, contribution deadlines and Poland's calendar-year cap) September 2026 pays €22.0M
+against €15.8M accrued, and by December cash runs €7.4M ahead of the P&L. **[One-page brief for the budget
+meeting (PDF)](deliverables/brief.pdf)**: five decisions, with the figures behind each.
+
 <img alt="Volume explains the FY2026 overrun" src="reports/figures/02_variance_bridge.svg" width="100%">
 
 ## Run your own scenarios
@@ -60,8 +65,21 @@ leaves the computer, and it also tells you what one employee costs in Italy, Pol
 |---|---|---|
 | [`workforce_cost_model.xlsx`](deliverables/workforce_cost_model.xlsx) | the finance team | Twenty-one sheets: dashboard with a scenario picker, scenario summary and bridge, the FY2027 outlook against budget, FY2026 variance, actuals and budget, FY2027 drivers, one forecast sheet per scenario, the closed months of FY2027, the outlook and the headcount plan month by month, the backtest of the forecast and the FY2027 range, the employee roster, settings and a reconciliation sheet. **Every figure is a live formula**: change a contribution rate, an attrition multiplier or a hiring-freeze month and the model recalculates. |
 | [Scenario simulator](https://d0m3n1c0x.github.io/workforce-cost-model/simulator/) | the HR business partner and finance, in the budget meeting | Levers for leavers, backfills, growth, a hiring freeze, the pay review, collective renewals, the zloty and closing pay gaps; FY2027 month by month, the bridge and the sentence for the CFO; up to five scenarios side by side; an Excel download; the outlook after the closed months and the hires a month a headcount target takes. Runs on the sample company or on a client's own staff list, and **the file never leaves the computer**. Also: what one employee costs in Italy, Poland, Germany and Spain, item by item. English and Italian. |
-| [`cfo_memo.md`](reports/cfo_memo.md) | the finance director | Answer first: where the FY2026 budget went, what an employee costs in each country, FY2027 under five scenarios, how far the forecast can be trusted, the outlook after October against budget, the headcount plan, eight recommendations, method and limits. |
+| [`cfo_memo.md`](reports/cfo_memo.md) | the finance director | Answer first: where the FY2026 budget went, what an employee costs in each country, FY2027 under five scenarios, how far the forecast can be trusted, the outlook after October against budget, the headcount plan, payroll cash month by month, nine recommendations, method and limits. |
+| [One-page brief](deliverables/brief.pdf) | the budget meeting | Five decisions on one A4 page: the budget as a range, position control, pay drift, the plan's searches, the cash calendar; built from the model, so it cannot disagree with the memo. |
+| [`docs/playbook.md`](docs/playbook.md) · [`templates/`](templates/) | FP&A, HR controller, HR business partner | The people-cost year month by month, how to read each result, the CFO's questions, pitfalls; four forms in English and Italian. |
 | [`docs/method.md`](docs/method.md) · [`docs/verification.md`](docs/verification.md) | reviewers | Every formula and simplification; the source and status of every rate and cap. |
+
+## For the people who will use it
+
+| You are | Start with | Then |
+|---|---|---|
+| CFO or finance director | the [brief](deliverables/brief.pdf) | the [memo](reports/cfo_memo.md), answer first |
+| FP&A lead | the [playbook](docs/playbook.md): the year, month by month | the [workbook](deliverables/workforce_cost_model.xlsx) and the [re-forecast pack](templates/en/monthly-reforecast-pack.md) |
+| Treasury | memo section 7 and [`payroll_cash.csv`](reports/payroll_cash.csv) | the [payroll cash calendar](templates/en/payroll-cash-calendar.md) |
+| HR controller or payroll | the [verification register](docs/verification.md): every rate, its source, status and date | replace the illustrative rates with the payroll provider's |
+| HR business partner | the [simulator](https://d0m3n1c0x.github.io/workforce-cost-model/simulator/) on your own staff list | the [position request](templates/en/position-control-request.md) |
+| Italian-speaking teams | the forms in [templates/it/](templates/it/) | |
 
 ## The judgement calls
 
@@ -112,6 +130,9 @@ flowchart LR
     R --> O
     V & F & O --> X[Excel model<br/>live formulas]
     V & F & O --> M[CFO memo + figures]
+    O --> P[cash.py<br/>payroll cash]
+    P --> M
+    M --> B[one-page brief]
     X --> C{check_workbook.py<br/>formulas = pandas?}
 ```
 
@@ -138,13 +159,17 @@ The reconciliation check, the LibreOffice recalculation and the byte-stable work
 │   ├── check_workbook.py        proves the formulas reproduce pandas
 │   ├── recalc_libreoffice.py    recalculates the workbook headless, for CI
 │   ├── build_memo.py            the memo and its figures
+│   ├── cash.py                  payroll cash month by month, on each country's calendar
+│   ├── build_brief.py           the one-page brief
 │   ├── charts.py                six SVG charts in the portfolio identity, light and dark
 │   ├── report_html.py           the memo as one HTML page
 │   ├── deterministic.py         byte-stable Office files
 │   └── run_all.py               the whole pipeline
-├── deliverables/                the workbook
-├── reports/                     the memo, its HTML page and figures
-├── docs/                        method and verification register
+├── deliverables/                the workbook and the one-page brief
+├── reports/                     the memo, its HTML page, figures and payroll_cash.csv
+├── docs/                        method, playbook and verification register
+├── templates/                   four forms, English and Italian
+├── tools/render_brief.py        renders the brief to one A4 page (needs Playwright)
 └── tests/
 ```
 

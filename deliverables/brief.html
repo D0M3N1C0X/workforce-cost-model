@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FY2027 people cost brief</title>
+<style>
+@page { size: A4; margin: 10mm 12mm; }
+:root { --ink:#1d1d1f; --soft:#424245; --muted:#6e6e73; --line:#d2d2d7; --wash:#f5f5f7; --accent:#0066cc;
+  --flag:#c4000f; --flagwash:#fdeceb; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0 auto; max-width: 186mm; color: var(--ink); background: #fff;
+  font: 9pt/1.34 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid var(--ink);
+  padding-bottom: 2mm; margin-bottom: 3mm; }
+h1 { font-size: 16pt; margin: 0; letter-spacing: -.01em; }
+.meta { color: var(--muted); font-size: 8pt; text-align: right; }
+.kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2mm; margin-bottom: 2.4mm; }
+.kpi { background: var(--wash); border-radius: 2mm; padding: 2mm 2.5mm; }
+.kpi b { display: block; font-size: 13pt; letter-spacing: -.01em; }
+.kpi span { color: var(--soft); font-size: 7.6pt; }
+h2 { font-size: 10.5pt; margin: 2.6mm 0 1mm; display: flex; gap: 2mm; align-items: baseline; }
+h2 .no { background: var(--ink); color: #fff; border-radius: 50%; width: 5mm; height: 5mm; font-size: 8pt;
+  display: inline-flex; align-items: center; justify-content: center; flex: none; }
+p { margin: 0 0 1.3mm; }
+.do { border-left: 3px solid var(--accent); padding-left: 2.5mm; }
+.flag { background: var(--flagwash); border-left: 3px solid var(--flag); padding: 1.6mm 2.5mm; border-radius: 0 2mm 2mm 0;
+  margin-top: 2.4mm; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+table { border-collapse: collapse; width: 100%; font-size: 8.2pt; margin: .8mm 0 1.3mm; }
+th, td { padding: .5mm 1.2mm; border-bottom: 1px solid var(--line); text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+td.n { white-space: nowrap; }
+td.why, th.why { text-align: left; }
+th { color: var(--muted); font-weight: 600; font-size: 7.4pt; }
+.cant { background: var(--wash); border-radius: 2mm; padding: 1.6mm 3mm; margin-top: 2.4mm; }
+.cant ul { margin: .6mm 0 0; padding-left: 4mm; }
+footer { margin-top: 3mm; padding-top: 1.6mm; border-top: 1px solid var(--line); color: var(--muted); font-size: 7.2pt; }
+a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>FY2027 people cost: five decisions</h1>
+  <div class="meta">Milan, Kraków, Munich, Barcelona · 3,311 FTE<br>Outlook after the October 2026 close</div>
+</header>
+
+<div class="kpis">
+  <div class="kpi"><b>€185.5M</b><span>FY2026 actual, €9.9M over budget, driven by volume</span></div>
+  <div class="kpi"><b>€192.9M</b><span>FY2027 base case (+4.0%)</span></div>
+  <div class="kpi"><b>€184-207M</b><span>90% range, from a backtest of the same rules</span></div>
+  <div class="kpi"><b>€193.1M</b><span>outlook after October, +€0.18M against budget</span></div>
+  <div class="kpi"><b>€22.0M</b><span>payroll cash in Sep 2026, against €16.1M accrued a month</span></div>
+</div>
+
+<h2><span class="no">1</span>Approve the budget as a range, with pay equity in it</h2>
+<table>
+<thead><tr><th>FY2027 scenario</th><th>People cost</th><th>Against base</th><th>FTE, June 2027</th><th>Recruiting</th></tr></thead>
+<tbody>
+<tr><td>Base</td><td>€192.9M</td><td>—</td><td>3,391</td><td>€1.97M</td></tr>
+<tr><td>Hiring freeze</td><td>€182.6M</td><td>−€10.31M</td><td>2,980</td><td>€0.44M</td></tr>
+<tr><td>High attrition</td><td>€192.4M</td><td>−€0.49M</td><td>3,375</td><td>€2.49M</td></tr>
+<tr><td>Pay equity first</td><td>€194.1M</td><td>+€1.23M</td><td>3,391</td><td>€1.97M</td></tr>
+<tr><td>Cost pressure</td><td>€197.3M</td><td>+€4.45M</td><td>3,391</td><td>€1.97M</td></tr>
+</tbody>
+</table>
+<p class="do"><b>Decide:</b> €194.1M, the base case plus closing pay gaps from January ahead of the
+first pay-transparency reports, inside a range of €184.4M to €207.0M. A hiring freeze is
+not a saving: it ends the year 411 FTE short.</p>
+
+<div class="cols">
+<section>
+<h2><span class="no">2</span>Control positions, not a pool</h2>
+<p>FY2026's €9.9M overrun was volume (+€10.32M); cheaper joiners saved
+€0.50M. A rate review would have found nothing.</p>
+<p class="do"><b>Decide:</b> every hire on a position request against the plan, approved by position, month by month.</p>
+<h2><span class="no">3</span>Answer Kraków's pay drift before January</h2>
+<table>
+<thead><tr><th>Payroll</th><th>Budget</th><th>Outlook</th><th>Volume</th><th>Rate</th></tr></thead>
+<tbody>
+<tr><td>Milan</td><td>€62.3M</td><td>€62.1M</td><td>−€0.19M</td><td>−€0.01M</td></tr>
+<tr><td>Kraków</td><td>€48.7M</td><td>€49.1M</td><td>−€0.15M</td><td>+€0.57M</td></tr>
+<tr><td>Munich</td><td>€55.5M</td><td>€55.5M</td><td>−€0.17M</td><td>+€0.21M</td></tr>
+<tr><td>Barcelona</td><td>€26.4M</td><td>€26.4M</td><td>−€0.09M</td><td>€0.00M</td></tr>
+</tbody>
+</table>
+<p class="do"><b>Decide:</b> the outlook is near budget only because vacancies hide a rising cost per FTE; set the
+January review with that drift counted.</p>
+</section>
+<section>
+<h2><span class="no">4</span>Open the plan's searches now</h2>
+<p>Landing on 3,433 FTE in June 2027 takes 64 hires a month from
+January, and adds €1.15M to the outlook.</p>
+<p class="do"><b>Decide:</b> release the searches this month; one opened later lands after January.</p>
+<h2><span class="no">5</span>Fund the cash, not the accrual</h2>
+<table>
+<thead><tr><th>Month</th><th>Payroll cash</th><th>Over accrual</th><th class="why">Why</th></tr></thead>
+<tbody>
+<tr><td class="n">Jul 2026</td><td>€17.2M</td><td>+€1.37M</td><td class="why">14th in Italy, June's contributions</td></tr>
+<tr><td class="n">Sep 2026</td><td>€22.0M</td><td>+€6.15M</td><td class="why">FY2026 bonus</td></tr>
+<tr><td class="n">Dec 2026</td><td>€18.5M</td><td>+€2.67M</td><td class="why">13th in Italy, paga extra in Spain</td></tr>
+</tbody>
+</table>
+<p class="do"><b>Decide:</b> treasury funds €7.4M paid ahead of the P&amp;L by
+Dec 2026; the second half gives it back.</p>
+</section>
+</div>
+
+<div class="flag"><b>The range is a floor on the uncertainty.</b> Run monthly through FY2026, the rules beat the
+budget easily but barely beat last month carried forward: hiring, not leavers, moves this payroll. Re-forecast
+every month from the run-rate.</div>
+
+<div class="cant"><b>What the model cannot say</b>
+<ul>
+<li>The real contribution rates of this employer: INAIL, the Polish accident rate, PPK take-up, the German insurer's and the Spanish AT/EP tariff are illustrative until payroll supplies them.</li>
+<li>The 2027 ceilings and rates: published ones are priced in the memo, not yet in the forecast; Spain's and Italy's were not published on 3 December 2026.</li>
+<li>The whole cash cycle: taxes and employee contributions withheld from pay leave later and are not in the cash view.</li>
+</ul></div>
+
+<footer>Synthetic organisation; the employer-cost rules are real and dated. Full CFO memo, Excel model, simulator, method,
+playbook and templates: <a href="https://d0m3n1c0x.github.io/workforce-cost-model/">d0m3n1c0x.github.io/workforce-cost-model/</a> · github.com/D0M3N1C0X/workforce-cost-model.
+Not payroll or tax advice.</footer>
+</main>
+</body>
+</html>
