@@ -297,7 +297,6 @@ class Model:
             put(ws, f"C{r}", C.MERIT[c], color=BLUE, fmt=PCT1, fill=YELLOW)
             put(ws, f"D{r}", C.COST_PER_HIRE[c], color=BLUE, fmt=EUR)
             put(ws, f"E{r}", C.REMEDIATION[c], color=BLUE, fmt=EUR)
-            R_ = self.refs
             rem_cost_formula = (f'=SUMIF({self.rng("country")},B{r},{self.rng("remediation_loaded_cost")})')
             put(ws, f"F{r}", rem_cost_formula, fmt=EUR)
             self.check("Settings", f"Marginal loaded remediation cost {c}", model.remediation_cost(self.o["roster"], c),
