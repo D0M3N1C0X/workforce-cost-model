@@ -221,7 +221,8 @@ function calcola(s) {
   const merit = Object.fromEntries(dati.countries.map((c) => [c, s.merit[c] ?? dati.merit[c] ?? CFG.client.merit[c]]));
   const p = { months: CFG.months, merit, merit_month: s.merit_month, time_to_hire: s.time_to_hire,
     cost_per_hire: Object.fromEntries(dati.countries.map((c) => [c, dati.cost_per_hire[c] ?? CFG.client.cost_per_hire[c]])),
-    remediation: Object.fromEntries(dati.countries.map((c) => [c, s.remediation[c] ?? 0])), loaded_factor: CFG.loaded_factor,
+    remediation: Object.fromEntries(dati.countries.map((c) => [c, s.remediation[c] ?? 0])),
+    remediation_roster: dati.kind === "sample" ? SAMPLE.remediation_roster : [], bonus_target: CFG.bonus_target, rules: R,
     eur_pln: CFG.eur_pln, renewal: s.renewals ?? {} };
   // saved before renewals and the exchange rate were levers: neither moves the cost
   const f = forecast(celle(), { ...s, renewal: 1, eur_pln: s.eur_pln ?? CFG.eur_pln }, p);
