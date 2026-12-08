@@ -16,7 +16,7 @@ concurrency:
 jobs:
   refresh:
     if: github.ref_name != 'main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,7 +29,7 @@ jobs:
         run: pip install -r requirements-dev.txt
       - name: Install Playwright and Chromium for the one-page brief
         run: |
-          pip install playwright==1.55.0
+          pip install playwright==1.65.3
           python -m playwright install --with-deps chromium
       - name: Rebuild generated deliverables
         run: python src/run_all.py
