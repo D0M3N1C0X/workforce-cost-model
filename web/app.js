@@ -545,7 +545,7 @@ function calcolaPiano() {
   const p = { months: CFG.months, merit_month: CFG.merit_month, time_to_hire: CFG.time_to_hire,
     merit: Object.fromEntries(dati.countries.map((c) => [c, dati.merit[c] ?? CFG.client.merit[c]])),
     cost_per_hire: Object.fromEntries(dati.countries.map((c) => [c, dati.cost_per_hire[c] ?? CFG.client.cost_per_hire[c]])),
-    remediation: {}, loaded_factor: CFG.loaded_factor, eur_pln: CFG.eur_pln, renewal: {} };
+    remediation: {}, eur_pln: CFG.eur_pln, renewal: {} };
   const closed = dati.kind === "sample" ? SAMPLE.closed : [];
   const budget = forecast(celle(), base, p).months;
   const ol = outlook(celle(), closed, base, p);
