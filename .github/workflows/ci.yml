@@ -26,8 +26,12 @@ jobs:
           cache: pip
       - name: Install
         run: pip install -r requirements-dev.txt
+      - name: Install Chromium for the one-page brief
+        run: python -m playwright install --with-deps chromium
       - name: Rebuild generated deliverables
         run: python src/run_all.py
+      - name: Render the current one-page PDF
+        run: python tools/render_brief.py
       - name: Commit refreshed deliverables to the feature branch
         if: github.event_name == 'pull_request' || github.ref_name != 'main'
         env:
@@ -35,7 +39,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add reports web/inputs.json tests/fixtures/js_vectors.json deliverables/brief.html deliverables/workforce_cost_model.xlsx
+          git add reports web/inputs.json tests/fixtures/js_vectors.json deliverables/brief.html deliverables/brief.pdf deliverables/brief.pdf.sha256 deliverables/workforce_cost_model.xlsx
           if git diff --cached --quiet; then
             echo "Generated deliverables are already current."
             exit 0
