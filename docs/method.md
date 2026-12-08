@@ -248,3 +248,5 @@ Stated here so a reviewer can judge them; each one is where a real budget would 
   position control would round them to people.
 - **Synthetic company.** The budget, growth plans, pay review, renewals, replacement ratio, cost per
   hire, the closed months of FY2027 and the headcount plan are invented (see the register).
+
+The browser simulator's remediation roster is a synthetic calculation input containing only country, job level, base pay and gross pay. It carries no employee identifiers and is not a production employee dataset.
