@@ -72,7 +72,6 @@ COUNTRIES = ["IT", "PL", "DE", "ES"]
 
 
 def loaded_factor(country: str) -> float:
-    """On-costs per euro of pay added below every ceiling (model.loaded_factor): the
-    price of a pay rise or of closing a pay gap."""
+    """Reference loaded-cost factor below contribution ceilings; use marginal_total for pay changes."""
     import model
     return model.loaded_factor(country)
