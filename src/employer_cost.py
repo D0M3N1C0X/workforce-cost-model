@@ -49,6 +49,25 @@ def total(country: str, gross: float, base: float | None = None) -> float:
     return out
 
 
+def marginal_total(country: str, gross_before: float, gross_after: float,
+                   base_before: float | None = None, base_after: float | None = None) -> float:
+    """Incremental employer cost after a pay change, applying caps to both pay states.
+
+    This is deliberately a difference of two fully loaded costs, not a flat rate
+    multiplied by the increase: capped contribution bases and Spain's solidarity
+    bands make the marginal rate depend on the employee's starting pay.
+    """
+    if gross_after < gross_before:
+        raise ValueError("gross_after must be greater than or equal to gross_before")
+    if base_before is None:
+        base_before = gross_before
+    if base_after is None:
+        base_after = gross_after
+    if base_after < base_before:
+        raise ValueError("base_after must be greater than or equal to base_before")
+    return total(country, gross_after, base_after) - total(country, gross_before, base_before)
+
+
 COUNTRIES = ["IT", "PL", "DE", "ES"]
 
 
