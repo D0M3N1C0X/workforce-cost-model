@@ -139,7 +139,7 @@ def write(o: dict) -> dict:
     start_rate = o["start"].set_index(["country", "department"])["rate"]
     merit = sum(row.fte * start_rate[(row.country, row.department)] * C.MERIT[row.country] / 12
                 for row in fb[fb["month"] >= C.MERIT_MONTH].itertuples())
-    full_year_equity = sum(C.REMEDIATION[c] * model.loaded_factor(c) for c in C.ENTITIES)
+    full_year_equity = sum(model.remediation_cost(r, c) for c in C.ENTITIES)
 
     ct = cash.monthly(o)
     cash.write_csv(ct)
