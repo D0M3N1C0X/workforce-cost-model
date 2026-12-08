@@ -221,7 +221,8 @@ function calcola(s) {
   const merit = Object.fromEntries(dati.countries.map((c) => [c, s.merit[c] ?? dati.merit[c] ?? CFG.client.merit[c]]));
   const p = { months: CFG.months, merit, merit_month: s.merit_month, time_to_hire: s.time_to_hire,
     cost_per_hire: Object.fromEntries(dati.countries.map((c) => [c, dati.cost_per_hire[c] ?? CFG.client.cost_per_hire[c]])),
-    remediation: Object.fromEntries(dati.countries.map((c) => [c, s.remediation[c] ?? 0])), loaded_factor: CFG.loaded_factor,
+    remediation: Object.fromEntries(dati.countries.map((c) => [c, s.remediation[c] ?? 0])),
+    remediation_roster: dati.kind === "sample" ? SAMPLE.remediation_roster : [], bonus_target: CFG.bonus_target, rules: R,
     eur_pln: CFG.eur_pln, renewal: s.renewals ?? {} };
   // saved before renewals and the exchange rate were levers: neither moves the cost
   const f = forecast(celle(), { ...s, renewal: 1, eur_pln: s.eur_pln ?? CFG.eur_pln }, p);
@@ -544,7 +545,7 @@ function calcolaPiano() {
   const p = { months: CFG.months, merit_month: CFG.merit_month, time_to_hire: CFG.time_to_hire,
     merit: Object.fromEntries(dati.countries.map((c) => [c, dati.merit[c] ?? CFG.client.merit[c]])),
     cost_per_hire: Object.fromEntries(dati.countries.map((c) => [c, dati.cost_per_hire[c] ?? CFG.client.cost_per_hire[c]])),
-    remediation: {}, loaded_factor: CFG.loaded_factor, eur_pln: CFG.eur_pln, renewal: {} };
+    remediation: {}, eur_pln: CFG.eur_pln, renewal: {} };
   const closed = dati.kind === "sample" ? SAMPLE.closed : [];
   const budget = forecast(celle(), base, p).months;
   const ol = outlook(celle(), closed, base, p);

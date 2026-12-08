@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 import config as C
+import employer_cost as E
 import model
 
 APPROX = dict(rel=1e-12, abs=1e-6)
@@ -140,7 +141,52 @@ def test_remediation_only_in_its_scenario_and_months(out):
         for c in C.ENTITIES:
             total = rem.loc[rem["country"] == c, "remediation"].sum()
             months = C.MONTHS - start + 1
-            assert total == pytest.approx(C.REMEDIATION[c] * model.loaded_factor(c) * months / 12, **APPROX)
+            assert total == pytest.approx(model.remediation_cost(out["roster"], c) * months / 12, **APPROX)
+
+
+def test_remediation_is_allocated_across_gross_pay_and_priced_at_employee_level(out):
+    r = out["roster"]
+    for country in C.ENTITIES:
+        employees = r[model.active(r, model.CLOSING) & (r["country"] == country)]
+        amount = C.REMEDIATION[country]
+        gross_delta = amount * employees["gross"] / employees["gross"].sum()
+        bonus_rate = employees["job_level"].map(C.BONUS_TARGET)
+        base_delta = gross_delta / (1 + bonus_rate)
+        assert gross_delta.sum() == pytest.approx(amount, **APPROX)
+        expected = sum(
+            E.marginal_total(country, row.gross, row.gross + gd, row.base, row.base + bd)
+            for row, gd, bd in zip(employees.itertuples(), gross_delta, base_delta, strict=True)
+        )
+        assert model.remediation_cost(r, country) == pytest.approx(expected, **APPROX)
+
+
+def test_marginal_remediation_respects_contribution_ceilings(out):
+    r = out["roster"]
+    for country, cap in (("PL", C.PL_CAP_PLN / C.EUR_PLN),
+                         ("DE", min(C.DE_CAP_PENSION, C.DE_CAP_HEALTH)),
+                         ("ES", C.ES_CAP)):
+        employees = r[model.active(r, model.CLOSING) & (r["country"] == country)]
+        high = employees[employees["gross"] > cap]
+        assert not high.empty, f"fixture must exercise the {country} ceiling"
+        row = high.iloc[0]
+        raise_gross = 1_000.0
+        raise_base = raise_gross / (1 + C.BONUS_TARGET[row["job_level"]])
+        marginal = E.marginal_total(country, row["gross"], row["gross"] + raise_gross,
+                                    row["base"], row["base"] + raise_base)
+        assert marginal > raise_gross
+        flat_uncapped = raise_gross * model.loaded_factor(country)
+        assert marginal < flat_uncapped
+
+
+def test_italian_marginal_remediation_includes_tfr(out):
+    r = out["roster"]
+    row = r[model.active(r, model.CLOSING) & (r["country"] == "IT")].iloc[0]
+    raise_gross = 1_000.0
+    raise_base = raise_gross / (1 + C.BONUS_TARGET[row["job_level"]])
+    marginal = E.marginal_total("IT", row["gross"], row["gross"] + raise_gross,
+                                row["base"], row["base"] + raise_base)
+    expected = raise_gross * (1 + C.IT_IVS + C.IT_OTHER) + raise_base / C.TFR_DIVISOR
+    assert marginal == pytest.approx(expected, **APPROX)
 
 
 def test_bridge_adds_up_to_the_change_in_cost(out):

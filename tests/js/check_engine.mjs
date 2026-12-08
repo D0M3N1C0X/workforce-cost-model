@@ -1,6 +1,6 @@
 // Recomputes with web/engine.js every case the model computed, and exits with 1 at the first difference.
 import { readFileSync } from "node:fs";
-import { employerItems, employerTotal, cellsFromRoster, forecast, summary, outlook, plan, outlookSummary }
+import { employerItems, employerTotal, marginalRemediationCost, cellsFromRoster, forecast, summary, outlook, plan, outlookSummary }
   from "../../web/engine.js";
 
 const V = JSON.parse(readFileSync(new URL("../fixtures/js_vectors.json", import.meta.url)));
@@ -11,7 +11,8 @@ const R = V.cfg.rules;
 
 for (const c of V.cases) {
   const p = { months: V.cfg.months, merit: c.merit, merit_month: V.cfg.merit_month, time_to_hire: c.time_to_hire,
-    cost_per_hire: V.cfg.cost_per_hire, remediation: V.sample.remediation, loaded_factor: V.cfg.loaded_factor,
+    cost_per_hire: V.cfg.cost_per_hire, remediation: V.sample.remediation,
+    remediation_roster: V.sample.remediation_roster, bonus_target: V.cfg.bonus_target, rules: R,
     eur_pln: V.cfg.eur_pln, renewal: c.renewal ?? V.cfg.renewal };
   const f = forecast(V.sample.cells, c.scenario, p);
   expect(f.months.length === c.months.length, `${c.scenario.name}: ${f.months.length} rows vs ${c.months.length}`);
@@ -58,6 +59,19 @@ for (const [c, g, items, total] of V.costs) {
   const a = employerItems(c, g, g * 0.9, R);
   for (const [k, v] of Object.entries(items)) expect(close(a[k], v), `${c} ${g} ${k}: ${a[k]} vs ${v}`);
   expect(close(employerTotal(c, g, g * 0.9, R), total), `${c} ${g} total`);
+}
+for (const country of V.cfg.entities) {
+  const amount = V.sample.remediation[country];
+  const roster = V.sample.remediation_roster.filter((r) => r.country === country);
+  const grossTotal = roster.reduce((sum, r) => sum + r.gross, 0);
+  const expected = roster.reduce((sum, r) => {
+    const delta = amount * r.gross / grossTotal;
+    const baseDelta = delta / (1 + (V.cfg.bonus_target[r.job_level] ?? 0));
+    return sum + employerTotal(country, r.gross + delta, r.base + baseDelta, R)
+      - employerTotal(country, r.gross, r.base, R);
+  }, 0);
+  expect(close(marginalRemediationCost(country, amount, V.sample.remediation_roster, R, V.cfg.bonus_target), expected),
+    country + " employee-level remediation");
 }
 const cells = cellsFromRoster(V.roster, R);
 expect(cells.length === V.cells.length, `roster: ${cells.length} cells vs ${V.cells.length}`);

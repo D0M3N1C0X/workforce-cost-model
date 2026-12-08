@@ -38,6 +38,8 @@ def sample(out: dict) -> dict:
         "baseline": {c: {"fte": act[act["country"] == c].groupby("month")["fte"].sum().mean(),
                          "cost": act.loc[act["country"] == c, "cost"].sum()} for c in C.ENTITIES},
         "remediation": C.REMEDIATION,
+        "remediation_roster": out["roster"].loc[model.active(out["roster"], model.CLOSING),
+                                                   ["country", "job_level", "base", "gross"]].to_dict("records"),
         "summary": out["summary"][out["summary"]["scenario"] == "Base"].to_dict("records"),
         "closed": out["ytd"][CLOSED].to_dict("records"),
         "outlook_summary": out["outlook_summary"].to_dict("records"),
@@ -49,15 +51,20 @@ def cfg() -> dict:
             "fy2027_start": C.FY2027_START.isoformat(), "merit": C.MERIT, "merit_month": C.MERIT_MONTH,
             "time_to_hire": C.TIME_TO_HIRE, "cost_per_hire": C.COST_PER_HIRE, "eur_pln": C.EUR_PLN,
             "renewal": {c: list(v) for c, v in C.RENEWAL.items()}, "plan_target": C.PLAN_TARGET,
-            "loaded_factor": {c: E.loaded_factor(c) for c in E.COUNTRIES},
             "scenarios": [dict(zip(NAMES, s, strict=True)) for s in C.SCENARIOS],
             "bonus_target": C.BONUS_TARGET, "client": C.CLIENT_DEFAULTS}
 
 
 def write_inputs(out: dict) -> None:
     WEB.mkdir(exist_ok=True)
-    (WEB / "inputs.json").write_text(json.dumps({"cfg": cfg(), "sample": sample(out)}, indent=1, ensure_ascii=False)
-                                     + "\n", encoding="utf-8")
+    sample_data = sample(out)
+    roster = sample_data.pop("remediation_roster")
+    payload = json.dumps({"cfg": cfg(), "sample": sample_data}, indent=1, ensure_ascii=False)
+    compact_roster = "[\n" + ",\n".join(
+        "  " + json.dumps(row, separators=(",", ":"), ensure_ascii=False) for row in roster
+    ) + "\n ]"
+    payload = payload.replace('"sample": {', '"sample": {\n  "remediation_roster": ' + compact_roster + ",", 1)
+    (WEB / "inputs.json").write_text(payload + "\n", encoding="utf-8")
     pd.DataFrame([["E001", "IT", "Sales", 1.0, 42000, 3000], ["E002", "DE", "Tech", 0.8, 68000, 0],
                   ["E003", "ES", "Finance", 1.0, 39000, 1500]],
                  columns=["employee_id", "country", "department", "fte", "base_salary", "bonus"]).to_csv(

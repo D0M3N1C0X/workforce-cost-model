@@ -9,7 +9,7 @@ the two agree. Rates and caps carry their source in [verification.md](verificati
 
 | Choice | This model | Why |
 |---|---|---|
-| Employers | The Italian (Milan) and Polish (Kraków) entities of the organisation in hr-people-analytics | Two contribution systems with different logic: an Italian severance accrual, a Polish annual cap. |
+| Employers | The Italian (Milan), Polish (Kraków), German (Munich) and Spanish (Barcelona) entities of the organisation in hr-people-analytics | Four contribution systems with different bases, ceilings, levies and an Italian severance accrual. |
 | Fiscal year | July to June. FY2026 = 1 July 2025 to 30 June 2026; FY2027 = the year after | FY2026 ends on the snapshot date of the source data. |
 | Who counts | Anyone on the payroll at some point in FY2026: hired on or before 30 June 2026 and still employed after 30 June 2025 | The roster must hold joiners and leavers, or the budget variance has nothing to explain. |
 | On the payroll at a date | hire date ≤ date < exit date | A leaver is off the payroll from the exit date. The workbook uses the same test with `SUMIFS` and an exit date of 31 December 2099 for people still employed. |
@@ -26,7 +26,9 @@ the two agree. Rates and caps carry their source in [verification.md](verificati
 | Italy: TFR | base pay ÷ 13.5 |
 | Poland: employer social contributions | min(gross pay, cap) × (pension 9.76% + disability 6.50%) + gross pay × (accident 1.67% + Labour Fund 2.45% + FGŚP 0.10% + PPK 1.5% × participation 50%) |
 | Poland: cap in euro | 282,600 PLN ÷ 4.2568 |
-| Loaded cost | gross pay + employer social contributions + TFR |
+| Germany: employer social contributions | capped pension and unemployment contributions at the pension ceiling; capped health and care contributions at the health ceiling; insolvency and U2 levies; accident insurance on gross pay |
+| Spain: employer social contributions | common contingencies, MEI, unemployment, FOGASA, training and accident contributions up to the maximum contribution base; solidarity contribution in progressive bands above that base |
+| Loaded cost | gross pay + employer social contributions + TFR (Italy only) |
 
 A month costs one twelfth of the loaded annual cost of everyone on the payroll at its end.
 
@@ -65,14 +67,18 @@ per FTE R) and runs month by month:
 | FTE(m) | FTE(m − 1) − leavers + hires |
 | Cost(m) | FTE(m) × R × FX × (1 + pay review from January 2027) × (1 + collective renewal from its month) ÷ 12 |
 | Hiring cost(m) | hires × cost per hire, reported apart from people cost |
-| Remediation(m) | from its start month: annual remediation ÷ 12 × the entity's on-cost factor × FX |
+| Remediation(m) | from its start month: employee-level marginal loaded cost ÷ 12 × FX |
 | FX | 1, except in Poland: the June 2026 EUR/PLN rate ÷ the scenario's rate. Polish pay is set in zloty and every Polish rule (the ZUS cap included) is in PLN, so the euro cost scales exactly |
 | Collective renewal | the entity's rise from its month, only in scenarios that switch renewals on: 1.5% in Italy from November 2026, 2.0% in Germany and 1.0% in Spain from January 2027, none in Poland (illustrative) |
 
-The on-cost factor turns a euro of extra base pay into loaded cost, with no cap applied:
-1 + 23.81% + 6.0% + 1 ÷ 13.5 in Italy; 1 + every Polish rate above in Poland. Remediation comes
-from pay-transparency-readiness-kit, which prices closing each flagged category gap at the upper
-bound; it is added from month 7 so that gaps are being closed before the first reports are due
+The pay-transparency-readiness-kit amounts are treated as annual gross-pay increases and allocated
+pro rata to each employee on the FY2027 opening payroll, using current gross pay within the entity. Each employee's gross increase is
+converted to a base-pay increase using their target bonus rate; the model then calculates fully loaded
+cost before and after the increase using that employee's contribution bases and ceilings. Italy's
+incremental TFR is included. This is a transparent allocation proxy because the upstream country-level
+remediation totals do not identify which individual employees receive adjustments; it is not a substitute
+for a category-level payroll remediation plan. FX is applied after the employee-level calculation.
+Remediation is added from month 7 so that gaps are being closed before the first reports are due
 in June 2027.
 
 In the workbook, the backfill formula looks up the leavers of month m − T with `INDEX` over
@@ -242,3 +248,5 @@ Stated here so a reviewer can judge them; each one is where a real budget would 
   position control would round them to people.
 - **Synthetic company.** The budget, growth plans, pay review, renewals, replacement ratio, cost per
   hire, the closed months of FY2027 and the headcount plan are invented (see the register).
+
+The browser simulator's remediation roster is a synthetic calculation input containing only country, job level, base pay and gross pay. It carries no employee identifiers and is not a production employee dataset.

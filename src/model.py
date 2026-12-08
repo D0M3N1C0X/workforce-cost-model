@@ -157,7 +157,7 @@ def attrition(r: pd.DataFrame, act: pd.DataFrame) -> pd.DataFrame:
 
 
 def loaded_factor(country: str) -> float:
-    """On-costs per euro of base pay, for pay added by remediation (no cap applied)."""
+    """Reference loaded-cost factor below all ceilings; not used to price remediation."""
     if country == "IT":
         return 1 + C.IT_IVS + C.IT_OTHER + 1 / C.TFR_DIVISOR
     if country == "PL":
@@ -169,6 +169,39 @@ def loaded_factor(country: str) -> float:
     if country == "ES":
         return 1 + C.ES_COMMON + C.ES_MEI + C.ES_UNEMPLOYMENT + C.ES_FOGASA + C.ES_TRAINING + C.ES_ACCIDENT
     raise ValueError(f"no employer-cost rules for {country}")
+
+
+def remediation_cost(r: pd.DataFrame, country: str) -> float:
+    """Annual loaded cost of the country's gross-pay remediation, employee by employee.
+
+    The upstream pay-equity estimate is treated as a gross-pay increase and allocated
+    pro rata to each employee on the FY2027 opening payroll, using current gross pay.
+    Each increase is converted to a base-pay increase using that employee's target bonus
+    rate, then employer cost is repriced before and after the increase so contribution
+    ceilings and Italian TFR are applied to the employee's actual pay position.
+    """
+    if country not in C.REMEDIATION:
+        raise ValueError(f"no remediation amount for {country}")
+    eligible = active(r, CLOSING)
+    employees = r.loc[eligible & (r["country"] == country)]
+    amount = float(C.REMEDIATION[country])
+    if amount == 0 or employees.empty:
+        return 0.0
+    gross_total = float(employees["gross"].sum())
+    if gross_total <= 0:
+        raise ValueError(f"cannot allocate remediation for {country}: non-positive gross payroll")
+    bonus_rates = employees["job_level"].map(C.BONUS_TARGET)
+    if bonus_rates.isna().any():
+        raise ValueError(f"unknown bonus target for {country} remediation")
+    gross_delta = amount * employees["gross"] / gross_total
+    base_delta = gross_delta / (1 + bonus_rates)
+    marginal = [
+        E.marginal_total(c, before_gross, before_gross + delta_gross,
+                         before_base, before_base + delta_base_i)
+        for c, before_gross, delta_gross, before_base, delta_base_i in zip(
+            employees["country"], employees["gross"], gross_delta, employees["base"], base_delta, strict=True)
+    ]
+    return float(sum(marginal))
 
 
 def ceilings_2027(r: pd.DataFrame) -> pd.Series:
@@ -222,8 +255,9 @@ def forecast(r: pd.DataFrame, act: pd.DataFrame, scenario: tuple) -> tuple[pd.Da
             leavers_hist.append(leavers)
             fte_prev = fte
     f = pd.DataFrame(rows)
+    rem_cost = {c: remediation_cost(r, c) for c in C.ENTITIES}
     rem = pd.DataFrame([{"scenario": name, "country": c, "month": m,
-                         "remediation": (C.REMEDIATION[c] * loaded_factor(c) * fx_factor(c, eur_pln) / 12
+                         "remediation": (rem_cost[c] * fx_factor(c, eur_pln) / 12
                                          if rem_from > 0 and m >= rem_from else 0.0)}
                         for c in C.ENTITIES for m in range(1, C.MONTHS + 1)])
     return f, rem

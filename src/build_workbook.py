@@ -117,6 +117,11 @@ class Model:
         self.refs = {}
         self.checks = []
         self.cells = model.cells()
+        roster_inputs = ["employee_id", "country", "department", "job_level", "fte", "salary", "hire_date", "exit_date"]
+        roster_derived = ["exit_key", "base", "bonus", "gross", "capped", "employer_social", "tfr", "loaded_cost",
+                          "remediation_gross", "remediation_base", "remediation_loaded_cost"]
+        self.rcol = {n: col(i) for i, n in enumerate(roster_inputs + roster_derived, start=1)}
+        self.rlast = len(self.r) + 1
         self.sheet_of = {s[0]: f"FY27 {s[0]}" for s in C.SCENARIOS}
 
     def check(self, area, item, value, ref):
@@ -283,7 +288,7 @@ class Model:
             color=MUTED, italic=True)
 
         section("FY2027 by entity")
-        header(ws, r, ["Entity", "Pay review", "Cost per hire", "Remediation (€ a year)", "On-cost factor"],
+        header(ws, r, ["Entity", "Pay review", "Cost per hire", "Gross-pay remediation (€ a year)", "Marginal loaded cost (€ a year)"],
                start=2, height=30)
         r += 1
         first = r
@@ -292,21 +297,16 @@ class Model:
             put(ws, f"C{r}", C.MERIT[c], color=BLUE, fmt=PCT1, fill=YELLOW)
             put(ws, f"D{r}", C.COST_PER_HIRE[c], color=BLUE, fmt=EUR)
             put(ws, f"E{r}", C.REMEDIATION[c], color=BLUE, fmt=EUR)
-            R_ = self.refs
-            f = {"IT": f"=1+{R_['it_ivs']}+{R_['it_other']}+1/{R_['tfr_div']}",
-                 "PL": (f"=1+{R_['pl_pen']}+{R_['pl_dis']}+{R_['pl_acc']}+{R_['pl_fp']}"
-                        f"+{R_['pl_fgsp']}+{R_['pl_ppk']}*{R_['ppk_part']}"),
-                 "DE": (f"=1+({R_['de_pen']}+{R_['de_unemp']}+{R_['de_health']}+{R_['de_extra']}+{R_['de_care']}"
-                        f"+{R_['de_ins']}+{R_['de_u2']}+{R_['de_acc']})"),
-                 "ES": (f"=1+{R_['es_common']}+{R_['es_mei']}+{R_['es_unemp']}+{R_['es_fogasa']}"
-                        f"+{R_['es_training']}+{R_['es_acc']}")}[c]
-            put(ws, f"F{r}", f, fmt="0.0000")
-            self.check("Settings", f"On-cost factor {c}", model.loaded_factor(c), f"Settings!F{r}")
+            rem_cost_formula = (f'=SUMIF({self.rng("country")},B{r},{self.rng("remediation_loaded_cost")})')
+            put(ws, f"F{r}", rem_cost_formula, fmt=EUR)
+            self.check("Settings", f"Marginal loaded remediation cost {c}", model.remediation_cost(self.o["roster"], c),
+                       f"Settings!F{r}")
             r += 1
-        for key, letter in (("ent", "B"), ("merit", "C"), ("cph", "D"), ("rem", "E"), ("factor", "F")):
+        for key, letter in (("ent", "B"), ("merit", "C"), ("cph", "D"), ("rem", "E"), ("rem_cost", "F")):
             self.refs[key] = f"Settings!${letter}${first}:${letter}${r - 1}"
-        put(ws, f"H{first}", f"Remediation: upper-bound cost of closing flagged pay gaps, from "
-                             f"pay-transparency-readiness-kit at commit {C.KIT_COMMIT}. Cost per hire is illustrative.",
+        put(ws, f"H{first}", f"Gross-pay remediation is allocated pro rata to the FY2027 opening payroll. Marginal loaded cost is "
+                             f"recalculated employee by employee with contribution ceilings and Italian TFR; source: "
+                             f"pay-transparency-readiness-kit at commit {C.KIT_COMMIT}.",
             color=MUTED, italic=True)
         line("merit_month", "Pay review effective from month (1 = July)", C.MERIT_MONTH, "0")
         line("tth", "Time to hire, months", C.TIME_TO_HIRE, "0")
@@ -352,10 +352,9 @@ class Model:
     def roster(self, ws):
         r = self.r
         inputs = ["employee_id", "country", "department", "job_level", "fte", "salary", "hire_date", "exit_date"]
-        derived = ["exit_key", "base", "bonus", "gross", "capped", "employer_social", "tfr", "loaded_cost"]
+        derived = ["exit_key", "base", "bonus", "gross", "capped", "employer_social", "tfr", "loaded_cost",
+                   "remediation_gross", "remediation_base", "remediation_loaded_cost"]
         names = inputs + derived
-        self.rcol = {n: col(i) for i, n in enumerate(names, start=1)}
-        self.rlast = len(r) + 1
         header(ws, 1, names, height=32)
         for n in derived:
             ws[f"{self.rcol[n]}1"].fill = SUB_FILL
@@ -372,6 +371,7 @@ class Model:
                     cell.value = plain(v)
                 cell.font = blue
             L = {k: f"{v}{i}" for k, v in c.items()}
+            L_after = {**L, "gross": "(" + L["gross"] + "+" + L["remediation_gross"] + ")"}
             f = {
                 "exit_key": f'=IF({L["exit_date"]}="",DATE(2099,12,31),{L["exit_date"]})',
                 "base": f"={L['salary']}*{L['fte']}",
@@ -381,9 +381,19 @@ class Model:
                 "employer_social": "=" + social(L, R),
                 "tfr": f'=IF({L["country"]}="IT",{L["base"]}/{R["tfr_div"]},0)',
                 "loaded_cost": f"={L['gross']}+{L['employer_social']}+{L['tfr']}",
+                "remediation_gross": (f'=IFERROR(IF(AND({L["hire_date"]}<={R["closing"]},{L["exit_key"]}>{R["closing"]}),'
+                                      f'{L["gross"]}/SUMIFS({self.rng("gross")},{self.rng("country")},{L["country"]},'
+                                      f'{self.rng("hire_date")},"<="&{R["closing"]},{self.rng("exit_key")},">"&{R["closing"]})'
+                                      f'*INDEX({R["rem"]},MATCH({L["country"]},{R["ent"]},0)),0),0)'),
+                "remediation_base": (f'={L["remediation_gross"]}/(1+INDEX({R["targets"]},'
+                                     f'MATCH({L["job_level"]},{R["levels"]},0)))'),
+                "remediation_loaded_cost": (
+                    f'={L["remediation_gross"]}+({social(L_after, R)}'
+                    f'-{L["employer_social"]})+IF({L["country"]}="IT",{L["remediation_base"]}/{R["tfr_div"]},0)'),
             }
             fmts = {"exit_key": DATE, "base": EUR, "bonus": EUR, "gross": EUR, "capped": EUR,
-                    "employer_social": EUR, "tfr": EUR, "loaded_cost": EUR}
+                    "employer_social": EUR, "tfr": EUR, "loaded_cost": EUR, "remediation_gross": EUR,
+                    "remediation_base": EUR, "remediation_loaded_cost": EUR}
             for n, formula in f.items():
                 cell = ws[f"{c[n]}{i}"]
                 cell.value = formula
@@ -400,6 +410,11 @@ class Model:
                        f"Roster!{c['loaded_cost']}{i + 2}")
         self.check("Roster", "Total loaded cost, all employees", r["loaded_cost"].sum(),
                    f"SUM(Roster!{c['loaded_cost']}2:{c['loaded_cost']}{self.rlast})")
+        for cc in C.ENTITIES:
+            self.check("Roster", f"Gross-pay remediation allocation, {cc}", C.REMEDIATION[cc],
+                       f'SUMIF({self.rng("country")},"{cc}",{self.rng("remediation_gross")})')
+            self.check("Roster", f"Marginal loaded remediation cost, {cc}", model.remediation_cost(r, cc),
+                       f'SUMIF({self.rng("country")},"{cc}",{self.rng("remediation_loaded_cost")})')
         for cc in C.ENTITIES:                    # each country's formula branch, ceilings included
             self.check("Roster", f"Total loaded cost, {cc}", r.loc[r["country"] == cc, "loaded_cost"].sum(),
                        f'SUMIF({self.rng("country")},"{cc}",{self.rng("loaded_cost")})')
@@ -666,7 +681,7 @@ class Model:
                 put(ws, f"{a}{tc}", "=" + "+".join(f"{a}{x}" for x in cr_list), fmt=EURK, fill=BAND_FILL)
                 fx_cty = f"*({fx}/{eur_pln})" if cty == "PL" else ""
                 put(ws, f"{a}{tr}", (f"=IF(AND({rem_from}>0,{a}$5>={rem_from}),"
-                                     f"INDEX({self.refs['rem']},{ent_row})*INDEX({self.refs['factor']},{ent_row})"
+                                     f"INDEX({self.refs['rem_cost']},{ent_row})"
                                      f"{fx_cty}/12,0)"),
                     fmt=EURK, fill=BAND_FILL)
                 put(ws, f"{a}{tk}", "=" + "+".join(f"{a}{x}" for x in kr_list), fmt=EURK, fill=BAND_FILL)
