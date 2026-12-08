@@ -26,8 +26,10 @@ jobs:
           cache: pip
       - name: Install
         run: pip install -r requirements-dev.txt
-      - name: Install Chromium for the one-page brief
-        run: python -m playwright install --with-deps chromium
+      - name: Install Playwright and Chromium for the one-page brief
+        run: |
+          pip install playwright==1.55.0
+          python -m playwright install --with-deps chromium
       - name: Rebuild generated deliverables
         run: python src/run_all.py
       - name: Render the current one-page PDF
