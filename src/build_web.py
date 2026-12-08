@@ -57,8 +57,14 @@ def cfg() -> dict:
 
 def write_inputs(out: dict) -> None:
     WEB.mkdir(exist_ok=True)
-    (WEB / "inputs.json").write_text(json.dumps({"cfg": cfg(), "sample": sample(out)}, indent=1, ensure_ascii=False)
-                                     + "\n", encoding="utf-8")
+    sample_data = sample(out)
+    roster = sample_data.pop("remediation_roster")
+    payload = json.dumps({"cfg": cfg(), "sample": sample_data}, indent=1, ensure_ascii=False)
+    compact_roster = "[\n" + ",\n".join(
+        "  " + json.dumps(row, separators=(",", ":"), ensure_ascii=False) for row in roster
+    ) + "\n ]"
+    payload = payload.replace('"sample": {', '"sample": {\n  "remediation_roster": ' + compact_roster + ",", 1)
+    (WEB / "inputs.json").write_text(payload + "\n", encoding="utf-8")
     pd.DataFrame([["E001", "IT", "Sales", 1.0, 42000, 3000], ["E002", "DE", "Tech", 0.8, 68000, 0],
                   ["E003", "ES", "Finance", 1.0, 39000, 1500]],
                  columns=["employee_id", "country", "department", "fte", "base_salary", "bonus"]).to_csv(
