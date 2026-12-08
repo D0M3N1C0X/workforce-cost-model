@@ -372,6 +372,7 @@ class Model:
                     cell.value = plain(v)
                 cell.font = blue
             L = {k: f"{v}{i}" for k, v in c.items()}
+            L_after = {**L, "gross": "(" + L["gross"] + "+" + L["remediation_gross"] + ")"}
             f = {
                 "exit_key": f'=IF({L["exit_date"]}="",DATE(2099,12,31),{L["exit_date"]})',
                 "base": f"={L['salary']}*{L['fte']}",
@@ -386,7 +387,7 @@ class Model:
                 "remediation_base": (f'={L["remediation_gross"]}/(1+INDEX({R["targets"]},'
                                      f'MATCH({L["job_level"]},{R["levels"]},0)))'),
                 "remediation_loaded_cost": (
-                    f'={L["remediation_gross"]}+({social({**L, "gross": f"({L["gross"]}+{L["remediation_gross"]})"}, R)}'
+                    f'={L["remediation_gross"]}+({social(L_after, R)}'
                     f'-{L["employer_social"]})+IF({L["country"]}="IT",{L["remediation_base"]}/{R["tfr_div"]},0)'),
             }
             fmts = {"exit_key": DATE, "base": EUR, "bonus": EUR, "gross": EUR, "capped": EUR,
