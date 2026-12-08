@@ -147,7 +147,7 @@ def test_remediation_only_in_its_scenario_and_months(out):
 def test_remediation_is_allocated_across_gross_pay_and_priced_at_employee_level(out):
     r = out["roster"]
     for country in C.ENTITIES:
-        employees = r[r["country"] == country]
+        employees = r[model.active(r, model.CLOSING) & (r["country"] == country)]
         amount = C.REMEDIATION[country]
         gross_delta = amount * employees["gross"] / employees["gross"].sum()
         bonus_rate = employees["job_level"].map(C.BONUS_TARGET)
@@ -165,7 +165,7 @@ def test_marginal_remediation_respects_contribution_ceilings(out):
     for country, cap in (("PL", C.PL_CAP_PLN / C.EUR_PLN),
                          ("DE", min(C.DE_CAP_PENSION, C.DE_CAP_HEALTH)),
                          ("ES", C.ES_CAP)):
-        employees = r[r["country"] == country]
+        employees = r[model.active(r, model.CLOSING) & (r["country"] == country)]
         high = employees[employees["gross"] > cap]
         assert not high.empty, f"fixture must exercise the {country} ceiling"
         row = high.iloc[0]
@@ -180,7 +180,7 @@ def test_marginal_remediation_respects_contribution_ceilings(out):
 
 def test_italian_marginal_remediation_includes_tfr(out):
     r = out["roster"]
-    row = r[r["country"] == "IT"].iloc[0]
+    row = r[model.active(r, model.CLOSING) & (r["country"] == "IT")].iloc[0]
     raise_gross = 1_000.0
     raise_base = raise_gross / (1 + C.BONUS_TARGET[row["job_level"]])
     marginal = E.marginal_total("IT", row["gross"], row["gross"] + raise_gross,
