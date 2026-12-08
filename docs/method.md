@@ -65,14 +65,18 @@ per FTE R) and runs month by month:
 | FTE(m) | FTE(m − 1) − leavers + hires |
 | Cost(m) | FTE(m) × R × FX × (1 + pay review from January 2027) × (1 + collective renewal from its month) ÷ 12 |
 | Hiring cost(m) | hires × cost per hire, reported apart from people cost |
-| Remediation(m) | from its start month: annual remediation ÷ 12 × the entity's on-cost factor × FX |
+| Remediation(m) | from its start month: employee-level marginal loaded cost ÷ 12 × FX |
 | FX | 1, except in Poland: the June 2026 EUR/PLN rate ÷ the scenario's rate. Polish pay is set in zloty and every Polish rule (the ZUS cap included) is in PLN, so the euro cost scales exactly |
 | Collective renewal | the entity's rise from its month, only in scenarios that switch renewals on: 1.5% in Italy from November 2026, 2.0% in Germany and 1.0% in Spain from January 2027, none in Poland (illustrative) |
 
-The on-cost factor turns a euro of extra base pay into loaded cost, with no cap applied:
-1 + 23.81% + 6.0% + 1 ÷ 13.5 in Italy; 1 + every Polish rate above in Poland. Remediation comes
-from pay-transparency-readiness-kit, which prices closing each flagged category gap at the upper
-bound; it is added from month 7 so that gaps are being closed before the first reports are due
+The pay-transparency-readiness-kit amounts are treated as annual gross-pay increases and allocated
+pro rata to each employee's current gross pay within the entity. Each employee's gross increase is
+converted to a base-pay increase using their target bonus rate; the model then calculates fully loaded
+cost before and after the increase using that employee's contribution bases and ceilings. Italy's
+incremental TFR is included. This is a transparent allocation proxy because the upstream country-level
+remediation totals do not identify which individual employees receive adjustments; it is not a substitute
+for a category-level payroll remediation plan. FX is applied after the employee-level calculation.
+Remediation is added from month 7 so that gaps are being closed before the first reports are due
 in June 2027.
 
 In the workbook, the backfill formula looks up the leavers of month m − T with `INDEX` over
