@@ -38,6 +38,7 @@ def sample(out: dict) -> dict:
         "baseline": {c: {"fte": act[act["country"] == c].groupby("month")["fte"].sum().mean(),
                          "cost": act.loc[act["country"] == c, "cost"].sum()} for c in C.ENTITIES},
         "remediation": C.REMEDIATION,
+        "remediation_roster": out["roster"][["country", "job_level", "base", "gross"]].to_dict("records"),
         "summary": out["summary"][out["summary"]["scenario"] == "Base"].to_dict("records"),
         "closed": out["ytd"][CLOSED].to_dict("records"),
         "outlook_summary": out["outlook_summary"].to_dict("records"),
@@ -49,7 +50,6 @@ def cfg() -> dict:
             "fy2027_start": C.FY2027_START.isoformat(), "merit": C.MERIT, "merit_month": C.MERIT_MONTH,
             "time_to_hire": C.TIME_TO_HIRE, "cost_per_hire": C.COST_PER_HIRE, "eur_pln": C.EUR_PLN,
             "renewal": {c: list(v) for c, v in C.RENEWAL.items()}, "plan_target": C.PLAN_TARGET,
-            "loaded_factor": {c: E.loaded_factor(c) for c in E.COUNTRIES},
             "scenarios": [dict(zip(NAMES, s, strict=True)) for s in C.SCENARIOS],
             "bonus_target": C.BONUS_TARGET, "client": C.CLIENT_DEFAULTS}
 
