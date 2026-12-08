@@ -9,6 +9,40 @@ permissions:
   contents: read
 
 jobs:
+  refresh-outputs:
+    # Generated reports, simulator inputs and the workbook are committed deliverables.
+    # Refresh them on the feature branch only; never push generated commits to main.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -r requirements-dev.txt
+      - name: Rebuild generated deliverables
+        run: python src/run_all.py
+      - name: Commit refreshed deliverables to the feature branch
+        if: github.event_name == 'pull_request' || github.ref_name != 'main'
+        env:
+          TARGET_BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports web/inputs.json tests/fixtures/js_vectors.json deliverables/brief.html deliverables/workforce_cost_model.xlsx
+          if git diff --cached --quiet; then
+            echo "Generated deliverables are already current."
+            exit 0
+          fi
+          git commit -m "build: refresh generated workforce cost outputs"
+          git push origin "HEAD:${TARGET_BRANCH}"
+
   lint:
     runs-on: ubuntu-latest
     steps:
@@ -20,12 +54,15 @@ jobs:
       - run: ruff check --output-format=github .
 
   pipeline:
+    needs: refresh-outputs
     runs-on: ubuntu-latest
     strategy:
       matrix:
         python-version: ["3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
 
       - uses: actions/setup-python@v5
         with:
@@ -53,10 +90,13 @@ jobs:
         run: node tests/js/check_engine.mjs
 
   workbook:
+    needs: refresh-outputs
     # The full model, recalculated by a real spreadsheet engine and checked against pandas.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
 
       - uses: actions/setup-python@v5
         with:
