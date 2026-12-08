@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 import config as C
+import employer_cost as E
 import model
 
 APPROX = dict(rel=1e-12, abs=1e-6)
