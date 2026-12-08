@@ -37,6 +37,21 @@ export function employerTotal(country, gross, base, R) {
   return out;
 }
 
+export function marginalRemediationCost(country, amount, roster, R, bonusTargets) {
+  if (!amount) return 0;
+  if (!Array.isArray(roster) || !roster.length) throw new Error("employee roster is required to price remediation");
+  const employees = roster.filter((r) => r.country === country);
+  const grossTotal = employees.reduce((sum, r) => sum + r.gross, 0);
+  if (!employees.length || grossTotal <= 0) throw new Error("cannot allocate remediation for " + country);
+  return employees.reduce((sum, r) => {
+    const grossDelta = amount * r.gross / grossTotal;
+    const bonusRate = bonusTargets[r.job_level] ?? 0;
+    const baseDelta = grossDelta / (1 + bonusRate);
+    return sum + employerTotal(country, r.gross + grossDelta, r.base + baseDelta, R)
+      - employerTotal(country, r.gross, r.base, R);
+  }, 0);
+}
+
 // ---- A client's roster: cells of country and department, with FTE and loaded cost per FTE ---------------------
 // rows: { country, department, fte, base (annual salary at full time), bonus (annual) }
 export function cellsFromRoster(rows, R) {
@@ -56,7 +71,7 @@ export function cellsFromRoster(rows, R) {
 // cells: { country, department, fte, rate, attrition (a year), growth (a year) }
 // scenario: { attrition_x, replacement, growth_x, freeze_from, remediation_from, renewal (0/1), eur_pln }
 // p: { months, merit: {country}, merit_month, time_to_hire, cost_per_hire: {country}, remediation: {country},
-//      loaded_factor: {country}, eur_pln (the rate pay was priced at), renewal: {country: [rise, from month]} }
+//      remediation_roster, bonus_target, rules, eur_pln, renewal: {country: [rise, from month]} }
 // Polish pay is set in zloty, so its euro cost scales with the exchange rate (model.fx_factor).
 const fxFactor = (country, eurPln, p) => (country === "PL" && eurPln ? p.eur_pln / eurPln : 1);
 const renewalOf = (country, on, p) => {
@@ -90,9 +105,11 @@ export function forecast(cells, scenario, p) {
   const countries = [...new Set(cells.map((c) => c.country))];
   const remediation = [];
   for (const c of countries) {
+    const marginalCost = marginalRemediationCost(c, p.remediation[c] ?? 0, p.remediation_roster ?? [],
+      p.rules, p.bonus_target ?? {});
     for (let m = 1; m <= p.months; m++) {
       remediation.push({ country: c, month: m, remediation: scenario.remediation_from > 0 && m >= scenario.remediation_from
-        ? ((p.remediation[c] ?? 0) * p.loaded_factor[c] * fxFactor(c, scenario.eur_pln, p)) / 12 : 0 });
+        ? (marginalCost * fxFactor(c, scenario.eur_pln, p)) / 12 : 0 });
     }
   }
   return { months, remediation };
