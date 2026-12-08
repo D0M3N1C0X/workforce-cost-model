@@ -26,7 +26,9 @@ the two agree. Rates and caps carry their source in [verification.md](verificati
 | Italy: TFR | base pay ÷ 13.5 |
 | Poland: employer social contributions | min(gross pay, cap) × (pension 9.76% + disability 6.50%) + gross pay × (accident 1.67% + Labour Fund 2.45% + FGŚP 0.10% + PPK 1.5% × participation 50%) |
 | Poland: cap in euro | 282,600 PLN ÷ 4.2568 |
-| Loaded cost | gross pay + employer social contributions + TFR |
+| Germany: employer social contributions | capped pension and unemployment contributions at the pension ceiling; capped health and care contributions at the health ceiling; insolvency and U2 levies; accident insurance on gross pay |
+| Spain: employer social contributions | common contingencies, MEI, unemployment, FOGASA, training and accident contributions up to the maximum contribution base; solidarity contribution in progressive bands above that base |
+| Loaded cost | gross pay + employer social contributions + TFR (Italy only) |
 
 A month costs one twelfth of the loaded annual cost of everyone on the payroll at its end.
 
