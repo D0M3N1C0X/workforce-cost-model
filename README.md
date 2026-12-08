@@ -42,6 +42,8 @@ once the year is under way, where is it heading and how many people do we have t
 | **Collective renewals and a stronger zloty add €4.45M**, to €197.3M; the exchange rate alone adds €3.12M to Polish pay set in zloty. | **After October, FY2027 is heading for €193.1M, €0.18M over budget, for the wrong reasons**: 10 fewer FTE than planned save €0.60M, a higher cost per FTE adds €0.77M, most of it in Kraków. |
 | **Landing on the June 2027 headcount plan takes 64 hires a month from January** and adds €1.15M to the outlook's payroll. | **Read FY2027 as a range: €184.4M to €207.0M.** Run month by month through FY2026, the forecast's rules were 0.7% off a month ahead and 4.4% nine months ahead: far better than the budget, barely better than the last month carried forward. Hiring, not leavers, moves this payroll. |
 
+**Remediation allocation is a planning proxy:** the country-level gross-pay increase from the pay-transparency kit is allocated pro rata across the FY2027 opening payroll, then priced employee by employee against local contribution ceilings and Italian TFR. It is not an individual corrective-pay list; a real remediation plan must allocate changes to the affected worker categories.
+
 **The bank does not see a twelfth a month.** On each country's payroll calendar (Italy's fourteen salaries, Spain's
 pagas extraordinarias, the bonus, contribution deadlines and Poland's calendar-year cap) September 2026 pays €22.0M
 against €15.8M accrued, and by December cash runs €7.4M ahead of the P&L. **[One-page brief for the budget
