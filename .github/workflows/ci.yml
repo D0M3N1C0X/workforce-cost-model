@@ -1,7 +1,6 @@
 name: CI
 
 on:
-  push:
   pull_request:
   workflow_dispatch:
 
@@ -9,46 +8,6 @@ permissions:
   contents: read
 
 jobs:
-  refresh-outputs:
-    # Generated reports, simulator inputs and the workbook are committed deliverables.
-    # Refresh them on the feature branch only; never push generated commits to main.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref || github.ref_name }}
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-      - name: Install
-        run: pip install -r requirements-dev.txt
-      - name: Install Playwright and Chromium for the one-page brief
-        run: |
-          pip install playwright==1.55.0
-          python -m playwright install --with-deps chromium
-      - name: Rebuild generated deliverables
-        run: python src/run_all.py
-      - name: Render the current one-page PDF
-        run: python tools/render_brief.py
-      - name: Commit refreshed deliverables to the feature branch
-        if: github.event_name == 'pull_request' || github.ref_name != 'main'
-        env:
-          TARGET_BRANCH: ${{ github.head_ref || github.ref_name }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add reports web/inputs.json tests/fixtures/js_vectors.json deliverables/brief.html deliverables/brief.pdf deliverables/brief.pdf.sha256 deliverables/workforce_cost_model.xlsx
-          if git diff --cached --quiet; then
-            echo "Generated deliverables are already current."
-            exit 0
-          fi
-          git commit -m "build: refresh generated workforce cost outputs"
-          git push origin "HEAD:${TARGET_BRANCH}"
-
   lint:
     runs-on: ubuntu-latest
     steps:
@@ -60,67 +19,49 @@ jobs:
       - run: ruff check --output-format=github .
 
   pipeline:
-    needs: refresh-outputs
     runs-on: ubuntu-latest
     strategy:
       matrix:
         python-version: ["3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref || github.ref_name }}
-
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
-
       - name: Install
         run: pip install -r requirements-dev.txt
-
       - name: Rebuild everything from the source file
         run: python src/run_all.py
-
       - name: Text outputs are unchanged
         run: |
           git diff --exit-code --stat -- reports web tests/fixtures deliverables/brief.html \
             || (echo "::error::Rebuilding changed a committed output - the pipeline is not deterministic" && exit 1)
-
       - name: The workbook has the same content
         run: python src/deterministic.py --check deliverables/workforce_cost_model.xlsx
-
       - name: Tests
         run: pytest -q
-
       - name: The simulator gives the same results as the model
         run: node tests/js/check_engine.mjs
 
   workbook:
-    needs: refresh-outputs
     # The full model, recalculated by a real spreadsheet engine and checked against pandas.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref || github.ref_name }}
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
-
       - name: Install LibreOffice and the model
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends libreoffice-calc
           pip install -r requirements.txt
-
       - name: Recalculate the workbook
         run: python src/recalc_libreoffice.py deliverables/workforce_cost_model.xlsx build/
-
       - name: Every formula reproduces the model
         run: python src/check_workbook.py build/workforce_cost_model.xlsx
-
       - uses: actions/upload-artifact@v4
         with:
           name: workbook-recalculated
