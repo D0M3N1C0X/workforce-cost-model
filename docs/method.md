@@ -9,7 +9,7 @@ the two agree. Rates and caps carry their source in [verification.md](verificati
 
 | Choice | This model | Why |
 |---|---|---|
-| Employers | The Italian (Milan) and Polish (Kraków) entities of the organisation in hr-people-analytics | Two contribution systems with different logic: an Italian severance accrual, a Polish annual cap. |
+| Employers | The Italian (Milan), Polish (Kraków), German (Munich) and Spanish (Barcelona) entities of the organisation in hr-people-analytics | Four contribution systems with different bases, ceilings, levies and an Italian severance accrual. |
 | Fiscal year | July to June. FY2026 = 1 July 2025 to 30 June 2026; FY2027 = the year after | FY2026 ends on the snapshot date of the source data. |
 | Who counts | Anyone on the payroll at some point in FY2026: hired on or before 30 June 2026 and still employed after 30 June 2025 | The roster must hold joiners and leavers, or the budget variance has nothing to explain. |
 | On the payroll at a date | hire date ≤ date < exit date | A leaver is off the payroll from the exit date. The workbook uses the same test with `SUMIFS` and an exit date of 31 December 2099 for people still employed. |
@@ -70,7 +70,7 @@ per FTE R) and runs month by month:
 | Collective renewal | the entity's rise from its month, only in scenarios that switch renewals on: 1.5% in Italy from November 2026, 2.0% in Germany and 1.0% in Spain from January 2027, none in Poland (illustrative) |
 
 The pay-transparency-readiness-kit amounts are treated as annual gross-pay increases and allocated
-pro rata to each employee's current gross pay within the entity. Each employee's gross increase is
+pro rata to each employee on the FY2027 opening payroll, using current gross pay within the entity. Each employee's gross increase is
 converted to a base-pay increase using their target bonus rate; the model then calculates fully loaded
 cost before and after the increase using that employee's contribution bases and ceilings. Italy's
 incremental TFR is included. This is a transparent allocation proxy because the upstream country-level
