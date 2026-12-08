@@ -18,7 +18,7 @@ def test_readme_quotes_current_figures(out, tmp_path):
     r = out["roster"]
     snap = r[model.active(r, model.CLOSING)]
     per_fte = {c: g["loaded_cost"].sum() / g["fte"].sum() for c, g in snap.groupby("country")}
-    full_year = sum(C.REMEDIATION[c] * model.loaded_factor(c) for c in C.ENTITIES)
+    full_year = sum(model.remediation_cost(r, c) for c in C.ENTITIES)
     cs = cash.summary(cash.monthly(out))
     n_checks = len(build_workbook.build(out, tmp_path / "m.xlsx").checks)
     expected = [
