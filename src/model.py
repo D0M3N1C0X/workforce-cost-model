@@ -175,14 +175,15 @@ def remediation_cost(r: pd.DataFrame, country: str) -> float:
     """Annual loaded cost of the country's gross-pay remediation, employee by employee.
 
     The upstream pay-equity estimate is treated as a gross-pay increase and allocated
-    pro rata to each employee's current gross pay. Each increase is converted to a
-    base-pay increase using that employee's target bonus rate, then employer cost is
-    repriced before and after the increase so contribution ceilings and Italian TFR
-    are applied to the employee's actual pay position.
+    pro rata to each employee on the FY2027 opening payroll, using current gross pay.
+    Each increase is converted to a base-pay increase using that employee's target bonus
+    rate, then employer cost is repriced before and after the increase so contribution
+    ceilings and Italian TFR are applied to the employee's actual pay position.
     """
     if country not in C.REMEDIATION:
         raise ValueError(f"no remediation amount for {country}")
-    employees = r.loc[r["country"] == country]
+    eligible = active(r, CLOSING)
+    employees = r.loc[eligible & (r["country"] == country)]
     amount = float(C.REMEDIATION[country])
     if amount == 0 or employees.empty:
         return 0.0
