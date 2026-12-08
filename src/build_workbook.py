@@ -305,7 +305,7 @@ class Model:
             r += 1
         for key, letter in (("ent", "B"), ("merit", "C"), ("cph", "D"), ("rem", "E"), ("rem_cost", "F")):
             self.refs[key] = f"Settings!${letter}${first}:${letter}${r - 1}"
-        put(ws, f"H{first}", f"Gross-pay remediation is allocated pro rata to current gross pay. Marginal loaded cost is "
+        put(ws, f"H{first}", f"Gross-pay remediation is allocated pro rata to the FY2027 opening payroll. Marginal loaded cost is "
                              f"recalculated employee by employee with contribution ceilings and Italian TFR; source: "
                              f"pay-transparency-readiness-kit at commit {C.KIT_COMMIT}.",
             color=MUTED, italic=True)
@@ -382,8 +382,10 @@ class Model:
                 "employer_social": "=" + social(L, R),
                 "tfr": f'=IF({L["country"]}="IT",{L["base"]}/{R["tfr_div"]},0)',
                 "loaded_cost": f"={L['gross']}+{L['employer_social']}+{L['tfr']}",
-                "remediation_gross": (f'=IFERROR({L["gross"]}/SUMIF({self.rng("country")},{L["country"]},{self.rng("gross")})'
-                                      f'*INDEX({R["rem"]},MATCH({L["country"]},{R["ent"]},0)),0)'),
+                "remediation_gross": (f'=IFERROR(IF(AND({L["hire_date"]}<={R["closing"]},{L["exit_key"]}>{R["closing"]}),'
+                                      f'{L["gross"]}/SUMIFS({self.rng("gross")},{self.rng("country")},{L["country"]},'
+                                      f'{self.rng("hire_date")},"<="&{R["closing"]},{self.rng("exit_key")},">"&{R["closing"]})'
+                                      f'*INDEX({R["rem"]},MATCH({L["country"]},{R["ent"]},0)),0),0)'),
                 "remediation_base": (f'={L["remediation_gross"]}/(1+INDEX({R["targets"]},'
                                      f'MATCH({L["job_level"]},{R["levels"]},0)))'),
                 "remediation_loaded_cost": (
