@@ -76,5 +76,11 @@ for (const country of V.cfg.countries) {
 const cells = cellsFromRoster(V.roster, R);
 expect(cells.length === V.cells.length, `roster: ${cells.length} cells vs ${V.cells.length}`);
 V.cells.forEach((e, i) => { for (const k of ["country", "department", "fte", "cost", "rate"]) expect(close(cells[i]?.[k], e[k]), `roster cell ${i} ${k}: ${cells[i]?.[k]} vs ${e[k]}`); });
-console.log(`${checks - failures} of ${checks} values agree with the model in ${V.cases.length} scenarios, ${V.outlooks.length} outlooks and plans, ${V.costs.length} pay levels and a roster`);
+const parityChecks = checks;
+const method = readFileSync(new URL("../../docs/method.md", import.meta.url), "utf8");
+if (!method.includes(`${parityChecks.toLocaleString("en-US")} values`)) {
+  console.error("docs/method.md quotes a stale JavaScript parity count");
+  failures++;
+}
+console.log(`${parityChecks - failures} of ${parityChecks} values agree with the model in ${V.cases.length} scenarios, ${V.outlooks.length} outlooks and plans, ${V.costs.length} pay levels and a roster`);
 process.exit(failures ? 1 : 0);
