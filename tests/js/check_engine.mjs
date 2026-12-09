@@ -60,7 +60,7 @@ for (const [c, g, items, total] of V.costs) {
   for (const [k, v] of Object.entries(items)) expect(close(a[k], v), `${c} ${g} ${k}: ${a[k]} vs ${v}`);
   expect(close(employerTotal(c, g, g * 0.9, R), total), `${c} ${g} total`);
 }
-for (const country of V.cfg.entities) {
+for (const country of V.cfg.countries) {
   const amount = V.sample.remediation[country];
   const roster = V.sample.remediation_roster.filter((r) => r.country === country);
   const grossTotal = roster.reduce((sum, r) => sum + r.gross, 0);
