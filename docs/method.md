@@ -198,7 +198,7 @@ their status are W37-W45 in the [verification register](verification.md).
 A third engine runs in the browser: the [scenario simulator](https://d0m3n1c0x.github.io/workforce-cost-model/simulator/)
 recomputes `forecast()`, `summary()`, `outlook()`, `plan()` and `outlook_summary()` for any choice of levers, and
 what one employee costs in four countries (`src/employer_cost.py`). `tests/js/check_engine.mjs` compares it with the
-model on 43,152 values (thirteen scenarios, six outlooks and plans with different closed months, targets, time to hire
+model on 43,156 values (thirteen scenarios, six outlooks and plans with different closed months, targets, time to hire
 and pay review months, 68 pay levels around every ceiling, a client-like roster) in CI. For a client's own staff no
 month has closed, so the outlook is the base case and the plan starts from July.
 
@@ -207,7 +207,7 @@ month has closed, so the outlook is the base case and the plan starts from July.
 - The Reconciliation sheet compares Python and formula values for every entity × department
   × month of the actuals, the budget, the variance, the drivers, each scenario, the Scenarios
   summary, the Dashboard, a sample of employees, each country's total cost, the closed months, the outlook, the
-  headcount plan and the outlook against budget: 1696 checks. A value matches within
+  headcount plan and the outlook against budget: 1704 checks. A value matches within
   1 part in 10⁹. The sheet also counts Polish salaries below the minimum wage (none).
 - `openpyxl` writes formulas without results. CI recalculates the whole workbook with
   LibreOffice and [`check_workbook.py`](../src/check_workbook.py) fails on any mismatch and on
@@ -216,6 +216,10 @@ month has closed, so the outlook is the base case and the plan starts from July.
   package. A test changes one Python value by a millionth and checks the mismatch is caught.
 - Excel details that matter: no dynamic arrays, `SUMIFS` with `"<="&date` criteria (dates are
   whole numbers, so the text conversion is exact), and full calculation on load.
+
+The one-page PDF brief is a rendered companion to `deliverables/brief.html`, not a separate
+calculation source. Regenerate it with `python tools/render_brief.py`; the renderer enforces a
+single A4 page and records the HTML source hash in `deliverables/brief.pdf.sha256`.
 
 ## Simplifications
 
