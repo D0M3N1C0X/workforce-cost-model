@@ -15,7 +15,8 @@ the forms in [templates/](../templates/).
 | June | Approve the budget by position, not as a pool; build the [payroll cash calendar](../templates/en/payroll-cash-calendar.md) with treasury | CFO, HR director, treasury | Approved budget; cash plan by month |
 | Every month | Close, then [re-forecast](../templates/en/monthly-reforecast-pack.md) from the run-rate: attrition and cost per FTE from the closed months | FP&A, HR controller | Outlook against budget, split into volume and rate (memo section 5) |
 | Every hire | A [position request](../templates/en/position-control-request.md) with the loaded cost and the month it lands, against the plan | Hiring manager, HR business partner | Approved, deferred or refused, with the reason |
-| October-November | New-year ceilings and rates are published (Germany in October, Poland in November): price their effect from January | HR controller | The ceilings' effect stated (memo section 9) |
+| October-November | New-year ceilings and rates are published (Germany in October, Poland in November): price their effect from January | HR controller | The ceilings' effect stated (memo section 10) |
+| November | Pay review: [set the matrix](method.md#the-january-pay-review-through-a-merit-matrix) inside the budget, check who sits below 0.90 of midpoint, and read any gender gap it closes against the placebo before calling it remediation | HR business partner, reward, FP&A | Matrix and budget signed (memo section 8) |
 | December, July | The cash peaks: Italy's thirteenth and Spain's Christmas paga in December, Italy's fourteenth in July, the bonus when it is paid | Treasury | Funding in place before the month |
 
 ## Reading the results
@@ -39,7 +40,8 @@ the forms in [templates/](../templates/).
 | "Can we trust the forecast?" | It was run monthly through FY2026 with only what was known each day; its error by horizon is reported against two naive alternatives. |
 | "Where are we now?" | The outlook after the closed months, against budget, split into volume and rate (section 5). |
 | "What do we need in the bank and when?" | The payroll cash calendar, month by month, with the peak months and how far cash runs ahead of the P&L (section 7). |
-| "What do pay transparency and next year's ceilings cost?" | Remediation is a scenario (Pay equity first); the 2027 ceilings are priced in section 9 and left out of the forecast until applied. |
+| "Can the pay review close the gender gap?" | Only a little: a matrix closes about a tenth of it, no more than it closes of any gap by compressing ranges (section 8). Remediation needs its own budget. |
+| "What do pay transparency and next year's ceilings cost?" | Remediation is a scenario (Pay equity first); the 2027 ceilings are priced in section 10 and left out of the forecast until applied. |
 
 ## Pitfalls
 
@@ -51,6 +53,7 @@ the forms in [templates/](../templates/).
 6. **Hiring freezes sold as savings.** They are capacity decisions with a cost in delivery.
 7. **Ignoring the zloty, or any local currency.** The exchange rate can move a Polish budget more than the pay review.
 8. **Treating the illustrative rates as real.** Other INPS contributions, the Polish accident rate, PPK participation, the German insurer's rates and the Spanish AT/EP tariff come from the payroll provider.
+9. **A pay review counted as remediation.** A matrix that favours the bottom of the range narrows every gap a little; without a placebo the narrowing looks like an equity result.
 
 ## Adapting it to your organisation
 

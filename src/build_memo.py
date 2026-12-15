@@ -8,6 +8,7 @@ import cash
 import charts
 import config as C
 import model
+import pay_review
 
 FIG = C.REPORTS / "figures"
 SCEN_SHOWN = ["Base", "Hiring freeze", "High attrition"]
@@ -32,6 +33,10 @@ def pct(x, d=1):
 
 def signed(x, d=1):
     return f"{'+' if x >= 0 else '−'}{abs(x) * 100:.{d}f}%"
+
+
+def signed_k(x):
+    return f"{'+' if x >= 0 else '−'}€{abs(x) / 1e3:,.1f}k"
 
 
 def listing(items):
@@ -419,7 +424,61 @@ def write(o: dict) -> dict:
         "[payroll_cash.csv](payroll_cash.csv).*")
     add("")
 
-    add("## 8. Recommendations")
+    pr = pay_review.run(o["roster"])
+    pb = pr["by_country"]
+    pop = pr["population"]
+    write_pay_review(pb)
+    (FIG / "07_pay_review.svg").write_text(charts.pay_review_tradeoff(
+        pr["curve"], (pr["tilt_matrix"], pr["closed"]),
+        "A merit matrix narrows the gender gap mostly by narrowing every gap",
+        "Share of the within-group gender pay gap closed, against the same review with gender reshuffled at random"))
+    review_month = f"{fy27_months[C.MERIT_MONTH - 1]:%B %Y}"
+    below0 = (pop["compa_ratio"] < pay_review.BELOW).mean()
+    below1 = (pb["below_090_after"] * pb["employees"]).sum() / pb["employees"].sum()
+    gap_flat, gap_mat = pb["gap_flat"].sum(), pb["gap_matrix"].sum()
+    ld = pb["loaded_matrix"].sum() - pb["loaded_flat"].sum()
+    last = pr["curve"].iloc[-2]
+    add(f"## 8. The {review_month} pay review: a matrix, priced")
+    add("")
+    add(f"The forecast gives everyone in an entity the same rise. Spent through a merit matrix instead (more for a "
+        f"better rating, more for a salary low in its range, nothing for a rating of 1) **the same base-pay budget, "
+        f"{m(pb['base_budget'].sum(), 2)}, costs {k(ld)} a year more** once every ceiling is applied: the money "
+        "moves towards lower salaries, which pay contributions in full. It reaches the people it is meant for: "
+        f"**the share paid below {pay_review.BELOW:.2f} of their range midpoint falls from {pct(below0)} to "
+        f"{pct(below1)}**, while ratings 4 and 5 still get {pr['diff_matrix']:.2f} times the rise of a 3 "
+        f"({pr['diff_rating_only']:.2f} for a matrix on rating alone).")
+    add("")
+    add(f"**It is not a pay-equity remediation.** Women sit lower in their ranges in this workforce, so they get "
+        f"{pct(pr['women_rise'], 2)} on average against {pct(pr['men_rise'], 2)} for men, and the gap inside the "
+        f"same entity, level and department falls from {m(gap_flat, 2)} after a flat review to {m(gap_mat, 2)}: "
+        f"**{pct(pr['closed'])} closed.** But a matrix that pays the bottom of a range more compresses every "
+        f"difference inside it. With gender reshuffled at random inside each group, {pay_review.PLACEBO} times, the "
+        f"same matrix closes {pct(pr['placebo_median'])} of the gap that chance leaves (95th percentile "
+        f"{pct(pr['placebo_p95'])}): the real figure sits inside the range compression alone produces. Ratings do neither harm "
+        f"nor good here (a matrix on rating alone closes {pct(pr['closed_rating_only'])}). Leaning harder on "
+        f"position does not change the picture: with the bottom of the range getting {last['tilt']:.0f} times the "
+        f"top, {pct(last['closed'], 0)} is closed against {pct(last['placebo'], 0)} by chance.")
+    add("")
+    add("![The pay review's trade-off](figures/07_pay_review.svg)")
+    add("")
+    add(table(["Employer", "Budget", "No rise (rating 1)", "Highest rise", f"Below {pay_review.BELOW:.2f}, now",
+               "After the matrix", "Gender gap, flat review", "With the matrix", "Loaded cost against flat"],
+              [[C.ENTITIES[c], pct(v.budget_pct), f"{int(v.zero_rise):,}", pct(v.max_rise), pct(v.below_090_before),
+                pct(v.below_090_after), m(v.gap_flat, 2), m(v.gap_matrix, 2), signed_k(v.loaded_matrix - v.loaded_flat)]
+               for c, v in pb.iterrows()], "lrrrrrrrr"))
+    add("")
+    add("*The matrix multiplies each entity's budget percentage by rating (1 to 5) and position in range (compa-ratio "
+        "bands below 0.90, 0.90-0.97, 0.97-1.03, 1.03-1.10, 1.10 and above), then is scaled so each entity spends "
+        "exactly the flat review's base-pay budget; ranges move by that percentage, so a flat review leaves every "
+        "compa-ratio where it is. The gender gap is the sum, over groups of the same entity, level and department "
+        "where women are paid less on average, of the difference in average salary times the number of women; it is "
+        "not the pay-transparency kit's measure, which prices the remediation scenario. Loaded cost is priced "
+        "employee by employee with every ceiling; the rise applies from "
+        f"{review_month}, half of FY2027. Computed in pandas (`src/pay_review.py`, `reports/pay_review.csv`), not "
+        "in the workbook.*")
+    add("")
+
+    add("## 9. Recommendations")
     add("")
     add(f"1. **Set the FY2027 budget at the base case plus pay-equity remediation, {m(equity['fy27_cost'])}.** "
         "The first pay-transparency reports cover 2026 pay and are due in June 2027; gaps that are neither "
@@ -442,9 +501,12 @@ def write(o: dict) -> dict:
     add(f"9. **Fund the cash, not the accrual.** Treasury should plan for {m(cs['peak_cash'])} in "
         f"{lab[cs['peak_month'] - 1]} and up to {m(cs['max_ahead'])} paid ahead of the P&L by "
         f"{lab[cs['max_ahead_month'] - 1]}; a monthly cash forecast built from a twelfth of the budget misses both.")
+    add(f"10. **Run the {review_month} review through a matrix, and budget pay equity separately.** The matrix "
+        f"reaches salaries low in their range for {k(ld)} a year more, but closes no more of the gender gap than "
+        "compression would: the remediation scenario stays in the budget.")
     add("")
 
-    add("## 9. Method and limits")
+    add("## 10. Method and limits")
     add("")
     add("- **Two engines, one answer.** Every figure is computed in pandas and again by live formulas in "
         "[the workbook](../deliverables/workforce_cost_model.xlsx); its Reconciliation sheet checks each pair, and "
@@ -471,11 +533,17 @@ def write(o: dict) -> dict:
     return f
 
 
+def write_pay_review(pb) -> None:
+    cols = ["employees", "budget_pct", "base_budget", "loaded_flat", "loaded_matrix", "loaded_diff_fy27",
+            "below_090_before", "below_090_after", "gap_flat", "gap_matrix", "zero_rise", "max_rise"]
+    pb[cols].round(6).to_csv(C.REPORTS / "pay_review.csv", lineterminator="\n")
+
+
 def main() -> None:
     write(model.run())
     import report_html
     report_html.build()
-    print("memo -> reports/cfo_memo.md, reports/index.html, 5 figures")
+    print("memo -> reports/cfo_memo.md, reports/index.html, 7 figures")
 
 
 if __name__ == "__main__":

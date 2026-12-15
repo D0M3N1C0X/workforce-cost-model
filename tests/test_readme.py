@@ -6,6 +6,7 @@ import build_workbook
 import cash
 import config as C
 import model
+import pay_review
 
 ROOT = Path(__file__).resolve().parent.parent
 README = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -46,6 +47,16 @@ def test_readme_quotes_current_figures(out, tmp_path):
         f"adds {B.m(f['os_all']['plan_vs_outlook'], 2)} to the outlook's payroll",
         f"pays {B.m(cs['peak_cash'])}\nagainst {B.m(cs['by_month'].loc[cash.BONUS_MONTH, 'accrual'])} accrued",
         f"cash runs {B.m(cs['max_ahead'])} ahead of the P&L",
+    ]
+    pr = pay_review.run(r)
+    people, ent = pr["population"], pr["by_country"]
+    below_after = (ent["below_090_after"] * ent["employees"]).sum() / ent["employees"].sum()
+    expected += [
+        f"for {B.k(ent['loaded_matrix'].sum() - ent['loaded_flat'].sum())} a year more",
+        f"falls from {B.pct((people['compa_ratio'] < pay_review.BELOW).mean())} to {B.pct(below_after)}",
+        f"still get {pr['diff_matrix']:.2f} times the rise of a 3",
+        f"It closes {B.pct(pr['closed'])} of the gender gap",
+        f"the same matrix closes {B.pct(pr['placebo_median'])}",
     ]
     missing = [e for e in expected if e not in README]
     assert not missing, f"README is out of date: {missing}"

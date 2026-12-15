@@ -135,7 +135,24 @@ The P&L accrues a twelfth of the year in every month; the bank pays on each coun
 
 *Why the months differ. Sep 2026: FY2026's bonus, paid once after the year closes (illustrative month), with its contributions the same month in Germany and the next elsewhere. Dec 2026: Italy's tredicesima and Spain's Christmas paga extraordinaria. Jul 2026: Italy's quattordicesima, and June's Italian and Polish contributions. Jun 2027: Spain's second paga. The months between pay a fourteenth of annual base in Milan and Barcelona and no bonus anywhere, so cash runs below the accrual. In Kraków, pension and disability contributions stop once a high earner's pay reaches the annual cap (79 people above it), so autumn pays less and January more. Contributions are paid by the 16th of the following month in Italy (F24), the 15th in Poland (ZUS), the third-last banking day of the same month in Germany, and the following month in Spain; Milan's TFR goes monthly to the INPS Treasury Fund or the employee's pension fund. Taxes and employee contributions withheld from pay leave later still and are not in these figures. Rules, sources and status in [docs/verification.md](../docs/verification.md); the figures by entity in [payroll_cash.csv](payroll_cash.csv).*
 
-## 8. Recommendations
+## 8. The January 2027 pay review: a matrix, priced
+
+The forecast gives everyone in an entity the same rise. Spent through a merit matrix instead (more for a better rating, more for a salary low in its range, nothing for a rating of 1) **the same base-pay budget, €4.79M, costs €11k a year more** once every ceiling is applied: the money moves towards lower salaries, which pay contributions in full. It reaches the people it is meant for: **the share paid below 0.90 of their range midpoint falls from 15.6% to 12.8%**, while ratings 4 and 5 still get 1.36 times the rise of a 3 (1.39 for a matrix on rating alone).
+
+**It is not a pay-equity remediation.** Women sit lower in their ranges in this workforce, so they get 3.77% on average against 3.49% for men, and the gap inside the same entity, level and department falls from €1.64M after a flat review to €1.46M: **11.1% closed.** But a matrix that pays the bottom of a range more compresses every difference inside it. With gender reshuffled at random inside each group, 200 times, the same matrix closes 9.1% of the gap that chance leaves (95th percentile 12.8%): the real figure sits inside the range compression alone produces. Ratings do neither harm nor good here (a matrix on rating alone closes 0.6%). Leaning harder on position does not change the picture: with the bottom of the range getting 20 times the top, 28% is closed against 24% by chance.
+
+![The pay review's trade-off](figures/07_pay_review.svg)
+
+| Employer | Budget | No rise (rating 1) | Highest rise | Below 0.90, now | After the matrix | Gender gap, flat review | With the matrix | Loaded cost against flat |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| IT · Milan | 2.5% | 61 | 5.9% | 16.5% | 14.4% | €0.45M | €0.43M | +€0.4k |
+| PL · Kraków | 5.0% | 59 | 11.8% | 15.3% | 11.5% | €0.40M | €0.30M | +€6.0k |
+| DE · Munich | 3.0% | 39 | 7.0% | 15.0% | 12.8% | €0.54M | €0.51M | +€2.6k |
+| ES · Barcelona | 3.0% | 27 | 7.1% | 15.2% | 12.6% | €0.25M | €0.23M | +€2.5k |
+
+*The matrix multiplies each entity's budget percentage by rating (1 to 5) and position in range (compa-ratio bands below 0.90, 0.90-0.97, 0.97-1.03, 1.03-1.10, 1.10 and above), then is scaled so each entity spends exactly the flat review's base-pay budget; ranges move by that percentage, so a flat review leaves every compa-ratio where it is. The gender gap is the sum, over groups of the same entity, level and department where women are paid less on average, of the difference in average salary times the number of women; it is not the pay-transparency kit's measure, which prices the remediation scenario. Loaded cost is priced employee by employee with every ceiling; the rise applies from January 2027, half of FY2027. Computed in pandas (`src/pay_review.py`, `reports/pay_review.csv`), not in the workbook.*
+
+## 9. Recommendations
 
 1. **Set the FY2027 budget at the base case plus pay-equity remediation, €194.1M.** The first pay-transparency reports cover 2026 pay and are due in June 2027; gaps that are neither justified nor closed within six months lead to a joint pay assessment.
 2. **Control headcount by position, month by month.** The FY2026 overrun was volume, and actual FTE was already more than 2% above plan by August 2025.
@@ -146,8 +163,9 @@ The P&L accrues a twelfth of the year in every month; the bank pays on each coun
 7. **Open the plan's searches now.** A post opened after the October close is filled in January at the earliest.
 8. **Budget a range, not a point: €184.4M to €207.0M for FY2027.** Hiring pace, not attrition, decides where in it the year lands; review it with the monthly re-forecast.
 9. **Fund the cash, not the accrual.** Treasury should plan for €22.0M in Sep 2026 and up to €7.4M paid ahead of the P&L by Dec 2026; a monthly cash forecast built from a twelfth of the budget misses both.
+10. **Run the January 2027 review through a matrix, and budget pay equity separately.** The matrix reaches salaries low in their range for €11k a year more, but closes no more of the gender gap than compression would: the remediation scenario stays in the budget.
 
-## 9. Method and limits
+## 10. Method and limits
 
 - **Two engines, one answer.** Every figure is computed in pandas and again by live formulas in [the workbook](../deliverables/workforce_cost_model.xlsx); its Reconciliation sheet checks each pair, and CI recalculates the workbook with LibreOffice.
 - **Month-end population.** FTE and cost are counted on the payroll at each month end, from hire and exit dates.

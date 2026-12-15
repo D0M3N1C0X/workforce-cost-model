@@ -1,7 +1,8 @@
 """
-Six SVG charts for the memo, hand-written like the ones in pay-transparency-readiness-kit:
+Seven SVG charts for the memo, hand-written like the ones in pay-transparency-readiness-kit:
 validated reference palette, light and dark steps inside each file, a <title> on every mark.
 """
+import math
 from html import escape
 
 STYLE = """<style>
@@ -206,4 +207,52 @@ def forecast_errors(ahead, series, title, subtitle):
         e = len(vals) - 1
         body.append(f'<circle cx="{x(ahead[e]):.1f}" cy="{y(vals[e]):.1f}" r="4" fill="var({c})" stroke="var(--surface)" stroke-width="2"/>')
         body.append(f'<text x="{x(ahead[e]) + 10:.1f}" y="{y(vals[e]) + 4:.1f}" class="val">{vals[e] * 100:.1f}%</text>')
+    return _svg(W, H, body, title)
+
+
+def pay_review_tradeoff(curve, matrix, title, subtitle):
+    """curve: rows with tilt (bottom-of-range rise / top-of-range rise), closed and placebo (shares of the gap);
+    matrix: (tilt, closed) of the matrix proposed. Log axis for the tilt."""
+    W, H, L, R, T, B = 720, 360, 60, 90, 96, 48
+    hi = max(0.10, math.ceil(max(curve["closed"].max(), curve["placebo"].max()) * 10) / 10)
+    lx = _scale(0, math.log2(max(curve["tilt"].max(), 2)), L, W - R)
+
+    def x(t):
+        return lx(math.log2(max(t, 1)))
+
+    y = _scale(0, hi, H - B, T)
+    body = [f'<text x="24" y="34" class="title">{escape(title)}</text>', f'<text x="24" y="54">{escape(subtitle)}</text>']
+    series = [("Gender gap closed", "closed", "--s1", ""),
+              ("Placebo: gender reshuffled at random", "placebo", "--muted", ' stroke-dasharray="5 4"')]
+    px = L
+    for name, _, c, dash in series:
+        body.append(f'<line x1="{px}" x2="{px + 18}" y1="70" y2="70" stroke="var({c})" stroke-width="3"{dash}/>'
+                    f'<text x="{px + 24}" y="74">{escape(name)}</text>')
+        px += 50 + 7 * len(name)
+    v = 0.0
+    while v <= hi + 1e-9:
+        body.append(f'<line x1="{L}" x2="{W - R}" y1="{y(v):.1f}" y2="{y(v):.1f}" stroke="var(--grid)"/>')
+        body.append(f'<text x="{L - 8}" y="{y(v) + 4:.1f}" text-anchor="end" class="muted">{v * 100:.0f}%</text>')
+        v = round(v + 0.05, 10)
+    t = 1
+    while t <= curve["tilt"].max() * 1.01:
+        body.append(f'<text x="{x(t):.1f}" y="{H - 26}" text-anchor="middle" class="muted">{t}×</text>')
+        t *= 2
+    body.append(f'<text x="{(L + W - R) / 2:.1f}" y="{H - 8}" text-anchor="middle" class="muted">average rise below '
+                '0.90 of the midpoint, against 1.10 and above (log scale)</text>')
+    for name, col, c, dash in series:
+        pts = [(x(a), y(b)) for a, b in zip(curve["tilt"], curve[col], strict=True)]
+        body.append(f'<path d="{_path(pts)}" fill="none" stroke="var({c})" stroke-width="2" stroke-linejoin="round" '
+                    f'stroke-linecap="round"{dash}/>')
+        for (cx, cy), a, b in zip(pts, curve["tilt"], curve[col], strict=True):
+            body.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="7" fill="transparent"><title>{escape(name)}: '
+                        f'{b * 100:.1f}% of the gap, the bottom of the range getting {a:.1f}× the top</title></circle>')
+        body.append(f'<text x="{pts[-1][0] + 10:.1f}" y="{pts[-1][1] + 4:.1f}" class="val">'
+                    f'{curve[col].iloc[-1] * 100:.0f}%</text>')
+    mt, mc = matrix
+    body.append(f'<circle cx="{x(mt):.1f}" cy="{y(mc):.1f}" r="5" fill="var(--s2)" stroke="var(--surface)" '
+                f'stroke-width="2"><title>The matrix proposed: {mc * 100:.1f}% of the gap, the bottom of the range '
+                f'getting {mt:.1f}× the top</title></circle>')
+    body.append(f'<text x="{x(mt) + 10:.1f}" y="{y(mc) + 18:.1f}" class="val">the matrix proposed, '
+                f'{mc * 100:.0f}%</text>')
     return _svg(W, H, body, title)

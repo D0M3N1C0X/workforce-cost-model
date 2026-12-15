@@ -193,6 +193,34 @@ the month and are left out, so the view is the employer's cost, not the whole ca
 on July's headcount, not on the year it accrued over; bonus contributions in Poland ignore the cap. The rules and
 their status are W37-W45 in the [verification register](verification.md).
 
+## The January pay review through a merit matrix
+
+`src/pay_review.py`; cfo_memo section 8; `reports/pay_review.csv`. The forecast gives every employee of an entity the
+same rise. This section prices the alternative most employers use, on the 3,443 people employed on 30 June 2026.
+
+1. **The matrix.** Each employee's rise is the entity's budget percentage times a multiple set by rating (1 to 5)
+   and position in range (compa-ratio bands below 0.90, 0.90-0.97, 0.97-1.03, 1.03-1.10, 1.10 and above); rating 1
+   gets nothing. The multiples are illustrative, the shape of a common matrix. Per entity they are scaled so the
+   base-pay budget equals the flat review's to the cent: the question is only where the money goes.
+2. **Ranges move with the budget.** Range midpoints rise by the entity's percentage, so a flat review leaves every
+   compa-ratio where it is and the matrix moves each one by (1 + own rise) / (1 + budget).
+3. **Cost.** Every rise is priced employee by employee with `employer_cost.marginal_total`, bonus moving with base
+   pay, so contribution ceilings, Spain's solidarity bands and Italy's TFR apply at each person's own pay.
+4. **The gender gap.** Within groups of the same entity, level and department, where women's average salary is
+   below men's: (men's mean - women's mean) × number of women, summed. The share closed compares the matrix with a
+   flat review. This is a diagnostic, not the pay-transparency kit's measure, which prices the remediation
+   scenario.
+5. **The placebo.** A matrix that pays the bottom of a range more compresses every difference inside it, so it
+   narrows a gap even when gender says nothing about pay. Gender is reshuffled at random inside each group 200 times
+   (seeds 2028 to 2227, `numpy.random.default_rng`), and the same matrix is applied: the real share closed is read
+   against that distribution. The trade-off figure repeats this for a family of matrices that lean harder and
+   harder on position in range (100 reshuffles per point).
+6. **Pay for performance** is the average rise of ratings 4 and 5 against rating 3.
+
+What it does not do: ranges are taken as they are in the source file, a rise above the range maximum is not
+capped or paid as a lump sum, promotions in January are ignored, and the matrix is not carried into the forecast
+or the workbook. The rule that the base-pay budget is held per entity is tested in `tests/test_pay_review.py`.
+
 ## Three engines, one answer
 
 A third engine runs in the browser: the [scenario simulator](https://d0m3n1c0x.github.io/workforce-cost-model/simulator/)
