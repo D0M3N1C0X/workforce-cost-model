@@ -6,6 +6,13 @@ What changed in each release. Format: [Keep a Changelog](https://keepachangelog.
 
 ### Added
 
+- **The January pay review through a merit matrix** (memo section 8, `src/pay_review.py`,
+  `reports/pay_review.csv`, figure 7): the same base-pay budget per entity spent by rating and position in range
+  instead of one percentage for all, priced employee by employee with every ceiling. It costs €11k a year more,
+  brings the share paid below 0.90 of midpoint from 15.6% to 12.8% and keeps ratings 4-5 at 1.36 times a 3. It
+  closes 11.1% of the within-group gender gap, but a placebo with gender reshuffled 200 times closes 9.1% (95th
+  percentile 12.8%): compression, not remediation. Method section, playbook row, question and pitfall,
+  recommendation 10; the memo's recommendations and limits become sections 9 and 10.
 - **Payroll cash, month by month** (memo section 7, `src/cash.py`, `reports/payroll_cash.csv`): the outlook's
   accrual re-timed on each country's payroll calendar. Italy's thirteenth and fourteenth (CCNL Terziario), Spain's
   two pagas extraordinarias, the bonus paid once in September, contributions a month later in Italy, Poland and
