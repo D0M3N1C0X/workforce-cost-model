@@ -60,7 +60,7 @@ for (const [c, g, items, total] of V.costs) {
   for (const [k, v] of Object.entries(items)) expect(close(a[k], v), `${c} ${g} ${k}: ${a[k]} vs ${v}`);
   expect(close(employerTotal(c, g, g * 0.9, R), total), `${c} ${g} total`);
 }
-for (const country of V.cfg.entities) {
+for (const country of V.cfg.countries) {
   const amount = V.sample.remediation[country];
   const roster = V.sample.remediation_roster.filter((r) => r.country === country);
   const grossTotal = roster.reduce((sum, r) => sum + r.gross, 0);
@@ -76,5 +76,9 @@ for (const country of V.cfg.entities) {
 const cells = cellsFromRoster(V.roster, R);
 expect(cells.length === V.cells.length, `roster: ${cells.length} cells vs ${V.cells.length}`);
 V.cells.forEach((e, i) => { for (const k of ["country", "department", "fte", "cost", "rate"]) expect(close(cells[i]?.[k], e[k]), `roster cell ${i} ${k}: ${cells[i]?.[k]} vs ${e[k]}`); });
-console.log(`${checks - failures} of ${checks} values agree with the model in ${V.cases.length} scenarios, ${V.outlooks.length} outlooks and plans, ${V.costs.length} pay levels and a roster`);
-process.exit(failures ? 1 : 0);
+const parityChecks = checks;
+const method = readFileSync(new URL("../../docs/method.md", import.meta.url), "utf8");
+const docsMatch = method.includes(`${parityChecks.toLocaleString("en-US")} values`);
+if (!docsMatch) console.error("docs/method.md quotes a stale JavaScript parity count");
+console.log(`${parityChecks - failures} of ${parityChecks} values agree with the model in ${V.cases.length} scenarios, ${V.outlooks.length} outlooks and plans, ${V.costs.length} pay levels and a roster`);
+process.exit(failures || !docsMatch ? 1 : 0);

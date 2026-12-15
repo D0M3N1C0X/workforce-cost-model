@@ -33,8 +33,15 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Rebuild generated deliverables
         run: python src/run_all.py
-      - name: Render the current one-page PDF
-        run: python tools/render_brief.py
+      - name: Render the current one-page PDF when its HTML source changes
+        run: |
+          html_hash="$(sha256sum deliverables/brief.html | cut -d ' ' -f1)"
+          recorded_hash="$(awk '{print $1}' deliverables/brief.pdf.sha256 2>/dev/null || true)"
+          if [ ! -s deliverables/brief.pdf ] || [ "$html_hash" != "$recorded_hash" ]; then
+            python tools/render_brief.py
+          else
+            echo "brief.pdf already matches brief.html; skip nondeterministic PDF regeneration."
+          fi
       - name: Commit refreshed deliverables to this feature branch
         env:
           TARGET_BRANCH: ${{ github.ref_name }}
