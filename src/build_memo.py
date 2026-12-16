@@ -9,6 +9,7 @@ import charts
 import config as C
 import model
 import pay_review
+import public_data
 
 FIG = C.REPORTS / "figures"
 SCEN_SHOWN = ["Base", "Hiring freeze", "High attrition"]
@@ -478,7 +479,71 @@ def write(o: dict) -> dict:
         "in the workbook.*")
     add("")
 
-    add("## 9. Recommendations")
+    pub = public_data.run()
+    oc, lv, pg, jr = pub["oncosts"], pub["levels"], pub["pay"], pub["joint"]
+    add("## 9. Checked against public data")
+    add("")
+    add("The company is synthetic; the four economies it works in are not. Eurostat measures what employers in "
+        "each country actually pay, so three of the model's choices can be set against it: the on-costs on top of "
+        f"pay, the cost gap between the four cities, and the January pay review. Business economy without public "
+        f"administration, {public_data.LEVEL_YEAR} levels; snapshots of {', '.join(f'`{n}`' for n in C.PUBLIC_SHA256)} "
+        "in [data/public/eurostat](../data/public/eurostat), pinned by checksum.")
+    add("")
+    worst = oc["gap"].idxmax()
+    add(f"**On-costs: the model sits below Eurostat everywhere, as it should, and far below only in "
+        f"{names[worst]}.** The model prices statutory contributions; Eurostat also counts the costs employers carry "
+        "on their own account (sick pay they pay themselves, occupational pensions, training, other costs). The gap "
+        "is " + listing(f"{oc.loc[c, 'gap'] * 100:.1f} points in {names[c]}" for c in C.ENTITIES if c != worst)
+        + f"; in {names[worst]} it is {oc.loc[worst, 'gap'] * 100:.1f}, and the contribution ceilings explain only "
+        f"{(oc.loc[worst, 'model_uncapped'] - oc.loc[worst, 'model']) * 100:.1f} of it. The rest is a question for "
+        "the German payroll provider before the budget is signed: what the company pays beyond the statutory "
+        "contributions.")
+    add("")
+    add(table(["Employer", "Non-wage share, model", "Model without ceilings", f"Eurostat {public_data.LEVEL_YEAR}",
+               "Gap, points"],
+              [[C.ENTITIES[c], pct(v.model), pct(v.model_uncapped), pct(v.eurostat),
+                f"{v.gap * 100:.1f}"] for c, v in oc.iterrows()], "lrrrr"))
+    add("")
+    add(f"**Cost levels: this company's pay scale is flatter than the four economies.** Against Milan, a Munich "
+        f"FTE costs {lv.loc['DE', 'model_vs_it']:.2f} times as much in the model and an hour of work "
+        f"{lv.loc['DE', 'eurostat_vs_it']:.2f} times as much in Germany; Kraków is at {lv.loc['PL', 'model_vs_it']:.2f} "
+        f"against {lv.loc['PL', 'eurostat_vs_it']:.2f}, Barcelona at {lv.loc['ES', 'model_vs_it']:.2f} against "
+        f"{lv.loc['ES', 'eurostat_vs_it']:.2f}. That is what a multinational usually looks like, paying above the "
+        "local average where the average is low, but it is the first thing to check on a real payroll: per FTE and "
+        "per hour are not the same unit when hours differ between countries.")
+    add("")
+    q0, q1 = pg["first"].iloc[0], pg["last"].iloc[0]
+    add("**Pay review: Kraków's January budget is below its market.** Wages and salaries rose "
+        + listing(f"{pct(pg.loc[c, 'market'])} in {names[c]}" for c in C.ENTITIES)
+        + f" from {q0} to {q1} on a year earlier, against reviews of "
+        + listing(f"{pct(pg.loc[c, 'merit'])}" for c in C.ENTITIES)
+        + f" (inflation in {public_data.HICP_YEAR}: " + listing(f"{pct(pg.loc[c, 'hicp'])}" for c in C.ENTITIES)
+        + "). Matching each market from January would cost "
+        + listing(f"{signed_k(pg.loc[c, 'to_market'])} in {names[c]}" for c in C.ENTITIES)
+        + f", {signed_k(jr['to_market'])} in all, most of it in Kraków: the pay drift the outlook already sees "
+        "there (section 5) is the market pulling.")
+    add("")
+    add(f"**And last year's market is a rough guide to next year's.** Carried forward at every quarter-end from "
+        f"{jr['first']} to {jr['last']} ({jr['n']} runs, overlapping) and set against the four quarters that "
+        f"followed, it missed by a median of " + listing(f"{pg.loc[c, 'miss_median_abs'] * 100:.1f} points in "
+        f"{names[c]}" for c in C.ENTITIES) + ". Priced on this payroll from January, the four together, keeping "
+        f"pace with the market costs {ms(jr['low'])} to {ms(jr['high'])} in FY2027 in nine years out of "
+        f"ten, and {ms(jr['worst_cost'])} at worst (a forecast made at the end of {jr['worst']}, before "
+        "2022's wage catch-up). It is small next to the hiring range of section 4, which is why the interval there "
+        "holds pay still: hiring, not pay, decides where FY2027 lands.")
+    add("")
+    prov = pub["provisional_q"]
+    add("*Eurostat tables `lc_lci_lev` (hourly labour cost and the non-wage share, `B-S_X_O`), `lc_lci_r2_q` (wages "
+        "and salaries index, `B-S`, change on the same quarter a year earlier, not seasonally adjusted"
+        + (f"; {', '.join(prov)} provisional" if prov else "") + ") and `prc_hicp_aind` (HICP, all items). "
+        "The model's non-wage share is employer contributions and TFR over loaded cost for the 30 June 2026 "
+        "payroll; bonus counts as pay in both. Matching the market prices the difference between the market's "
+        "growth and the review on gross pay with the entity's average on-cost, for six months; the range adds each "
+        "quarter-end's miss, summed across the four countries before taking the 5th and 95th percentiles. "
+        "`src/public_data.py`, refreshed by `src/fetch_eurostat.py`.*")
+    add("")
+
+    add("## 10. Recommendations")
     add("")
     add(f"1. **Set the FY2027 budget at the base case plus pay-equity remediation, {m(equity['fy27_cost'])}.** "
         "The first pay-transparency reports cover 2026 pay and are due in June 2027; gaps that are neither "
@@ -504,9 +569,12 @@ def write(o: dict) -> dict:
     add(f"10. **Run the {review_month} review through a matrix, and budget pay equity separately.** The matrix "
         f"reaches salaries low in their range for {k(ld)} a year more, but closes no more of the gender gap than "
         "compression would: the remediation scenario stays in the budget.")
+    add(f"11. **Ask the German payroll provider what is paid beyond statutory contributions, and price Kraków's "
+        f"review against its market.** Munich's on-costs sit {oc.loc['DE', 'gap'] * 100:.1f} points below what "
+        f"German employers pay; matching Kraków's market from January costs {k(pg.loc['PL', 'to_market'])}.")
     add("")
 
-    add("## 10. Method and limits")
+    add("## 11. Method and limits")
     add("")
     add("- **Two engines, one answer.** Every figure is computed in pandas and again by live formulas in "
         "[the workbook](../deliverables/workforce_cost_model.xlsx); its Reconciliation sheet checks each pair, and "

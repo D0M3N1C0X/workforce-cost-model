@@ -6,6 +6,16 @@ What changed in each release. Format: [Keep a Changelog](https://keepachangelog.
 
 ### Added
 
+- **Checked against public data** (memo section 9, `src/public_data.py`, `src/fetch_eurostat.py`,
+  `data/public/eurostat/`): the model set against Eurostat for the same four economies. On-costs sit below the
+  measured non-wage share everywhere, by 0.9 to 3.2 points except Germany (6.3, of which ceilings explain 1.3): a
+  question for the German payroll provider. The company's pay scale is flatter than the four economies (Kraków
+  0.70 of Milan per FTE against 0.60 per hour). Kraków's January review (5.0%) is below Polish wage growth over
+  the last four quarters (6.7%); matching all four markets costs €0.51M in FY2027, and −€1.33M to +€2.30M in
+  nine years out of ten once next year's market may differ from last year's (backtest on every quarter-end from
+  2001-Q4). Snapshots pinned by checksum, the build never calls the API. Recommendation 11; the memo's
+  recommendations and limits become sections 10 and 11.
+
 - **The January pay review through a merit matrix** (memo section 8, `src/pay_review.py`,
   `reports/pay_review.csv`, figure 7): the same base-pay budget per entity spent by rating and position in range
   instead of one percentage for all, priced employee by employee with every ceiling. It costs €11k a year more,

@@ -10,11 +10,20 @@ DATA = ROOT / "data"
 SOURCE_EMPLOYEES = DATA / "source" / "employees.csv"
 DELIVERABLES = ROOT / "deliverables"
 REPORTS = ROOT / "reports"
+EUROSTAT = DATA / "public" / "eurostat"
 
 # The organisation analysed in hr-people-analytics (same file, same checksum as the kit).
 SOURCE_REPO = "https://github.com/D0M3N1C0X/hr-people-analytics"
 SOURCE_COMMIT = "201495b"
 SOURCE_SHA256 = "372723241e92aa3d233c9298f8a0d2e713e72ff8f0c989e24a7bf743fc7da79c"
+
+# Eurostat snapshots read by src/public_data.py (written by src/fetch_eurostat.py on 16 December 2026). The run refuses
+# a snapshot whose checksum is not this one, so a refresh is a reviewed change.
+PUBLIC_SHA256 = {
+    "lc_lci_lev": "b856d144e2017b40f3b3d226e9d1079053e0249a9fcd9a291dce6d73a96f508b",
+    "lc_lci_r2_q": "333887c6605574689aed8ab8921daa121b4a9cb9480d0b476189805e815ae100",
+    "prc_hicp_aind": "6fc64eddbc8bcb9f06468881584732852e279b6deb8f8748828a87a9a80d4ccd",
+}
 
 # The four entities of the organisation, as in pay-transparency-readiness-kit and ai-act-hr-readiness-kit.
 ENTITIES = {"IT": "IT · Milan", "PL": "PL · Kraków", "DE": "DE · Munich", "ES": "ES · Barcelona"}

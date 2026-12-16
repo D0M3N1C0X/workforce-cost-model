@@ -1,0 +1,4 @@
+file	url	retrieved
+lc_lci_lev	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/lc_lci_lev?format=JSON&lang=EN&geo=IT&geo=PL&geo=DE&geo=ES&geo=EU27_2020&nace_r2=B-S_X_O&unit=EUR	2026-12-16
+lc_lci_r2_q	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/lc_lci_r2_q?format=JSON&lang=EN&geo=IT&geo=PL&geo=DE&geo=ES&geo=EU27_2020&nace_r2=B-S&lcstruct=D11&unit=PCH_SM&s_adj=NSA	2026-12-16
+prc_hicp_aind	https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_aind?format=JSON&lang=EN&geo=IT&geo=PL&geo=DE&geo=ES&geo=EU27_2020&coicop=CP00&unit=RCH_A_AVG	2026-12-16
