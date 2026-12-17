@@ -7,6 +7,7 @@ import cash
 import config as C
 import model
 import pay_review
+import public_data
 
 ROOT = Path(__file__).resolve().parent.parent
 README = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -57,6 +58,15 @@ def test_readme_quotes_current_figures(out, tmp_path):
         f"still get {pr['diff_matrix']:.2f} times the rise of a 3",
         f"It closes {B.pct(pr['closed'])} of the gender gap",
         f"the same matrix closes {B.pct(pr['placebo_median'])}",
+    ]
+    pub = public_data.run()
+    pg, jr = pub["pay"], pub["joint"]
+    expected += [
+        f"{pub['oncosts'].loc['DE', 'gap'] * 100:.1f} points below in Germany",
+        f"wages rose {B.pct(pg.loc['PL', 'market'])} in Poland over the last four quarters against a "
+        f"{B.pct(pg.loc['PL', 'merit'])} review",
+        f"Matching all four markets from January costs {B.ms(jr['to_market'], 2)}, and between {B.ms(jr['low'], 2)} "
+        f"and {B.ms(jr['high'], 2)} in nine years out of ten",
     ]
     missing = [e for e in expected if e not in README]
     assert not missing, f"README is out of date: {missing}"

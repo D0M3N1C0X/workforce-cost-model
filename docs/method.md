@@ -221,6 +221,22 @@ What it does not do: ranges are taken as they are in the source file, a rise abo
 capped or paid as a lump sum, promotions in January are ignored, and the matrix is not carried into the forecast
 or the workbook. The rule that the base-pay budget is held per entity is tested in `tests/test_pay_review.py`.
 
+## Checked against public data
+
+`src/public_data.py`, cfo_memo section 9. The company is synthetic; three of the model's choices are set against
+what Eurostat measures for the business economy of the same four countries. Snapshots in `data/public/eurostat`,
+written by `src/fetch_eurostat.py` and pinned by checksum; the build reads them and never calls the API.
+
+| Check | Model side | Eurostat side | Why this comparison, and its limit |
+|---|---|---|---|
+| On-costs | Employer contributions and TFR over loaded cost, 30 June 2026 payroll; and the same rules with no ceiling | Share of non-wage costs in total labour cost (`lc_lci_lev`, `D2-D4_MD5_RAT`), latest year | The model prices statutory contributions only, so it should sit below. A gap larger than the ceilings explain is a list of costs to ask payroll about, not an error to tune away |
+| Cost levels | Loaded cost per FTE relative to Milan | Total hourly labour cost relative to Italy (`D1_D4_MD5`) | Per FTE and per hour differ where hours differ; national averages mix every occupation, a multinational's mix is not the country's |
+| Pay review | The January review (`MERIT`) | Wages and salaries index, average change on a year earlier over the last four published quarters (`lc_lci_r2_q`, `D11`, not seasonally adjusted); HICP for context | Market wage growth includes drift and composition, not only reviews. Matching the market is priced on gross pay with the entity's average on-cost for six months |
+| How far last year's market guides next year's | | At every quarter-end from 2001-Q4 with four quarters after it, the next four quarters' average change minus the last four's | Windows overlap, so the 95 runs are not 95 independent tests. The range is taken on the four countries' misses summed in euros, because countries miss together |
+
+What it does not do: the comparison does not recalibrate the model. A real budget takes its on-costs from the
+payroll provider and its review budget from a reward survey for the roles it hires; Eurostat says where to look.
+
 ## Three engines, one answer
 
 A third engine runs in the browser: the [scenario simulator](https://d0m3n1c0x.github.io/workforce-cost-model/simulator/)

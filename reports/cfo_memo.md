@@ -152,7 +152,28 @@ The forecast gives everyone in an entity the same rise. Spent through a merit ma
 
 *The matrix multiplies each entity's budget percentage by rating (1 to 5) and position in range (compa-ratio bands below 0.90, 0.90-0.97, 0.97-1.03, 1.03-1.10, 1.10 and above), then is scaled so each entity spends exactly the flat review's base-pay budget; ranges move by that percentage, so a flat review leaves every compa-ratio where it is. The gender gap is the sum, over groups of the same entity, level and department where women are paid less on average, of the difference in average salary times the number of women; it is not the pay-transparency kit's measure, which prices the remediation scenario. Loaded cost is priced employee by employee with every ceiling; the rise applies from January 2027, half of FY2027. Computed in pandas (`src/pay_review.py`, `reports/pay_review.csv`), not in the workbook.*
 
-## 9. Recommendations
+## 9. Checked against public data
+
+The company is synthetic; the four economies it works in are not. Eurostat measures what employers in each country actually pay, so three of the model's choices can be set against it: the on-costs on top of pay, the cost gap between the four cities, and the January pay review. Business economy without public administration, 2025 levels; snapshots of `lc_lci_lev`, `lc_lci_r2_q`, `prc_hicp_aind` in [data/public/eurostat](../data/public/eurostat), pinned by checksum.
+
+**On-costs: the model sits below Eurostat everywhere, as it should, and far below only in Germany.** The model prices statutory contributions; Eurostat also counts the costs employers carry on their own account (sick pay they pay themselves, occupational pensions, training, other costs). The gap is 1.2 points in Italy, 0.9 points in Poland and 3.2 points in Spain; in Germany it is 6.3, and the contribution ceilings explain only 1.3 of it. The rest is a question for the German payroll provider before the budget is signed: what the company pays beyond the statutory contributions.
+
+| Employer | Non-wage share, model | Model without ceilings | Eurostat 2025 | Gap, points |
+|---|---:|---:|---:|---:|
+| IT · Milan | 26.9% | 27.1% | 28.1% | 1.2 |
+| PL · Kraków | 17.1% | 17.5% | 18.0% | 0.9 |
+| DE · Munich | 17.2% | 18.6% | 23.5% | 6.3 |
+| ES · Barcelona | 23.0% | 24.3% | 26.2% | 3.2 |
+
+**Cost levels: this company's pay scale is flatter than the four economies.** Against Milan, a Munich FTE costs 1.26 times as much in the model and an hour of work 1.41 times as much in Germany; Kraków is at 0.70 against 0.60, Barcelona at 0.90 against 0.82. That is what a multinational usually looks like, paying above the local average where the average is low, but it is the first thing to check on a real payroll: per FTE and per hour are not the same unit when hours differ between countries.
+
+**Pay review: Kraków's January budget is below its market.** Wages and salaries rose 2.2% in Italy, 6.7% in Poland, 3.4% in Germany and 3.8% in Spain from 2025-Q3 to 2026-Q2 on a year earlier, against reviews of 2.5%, 5.0%, 3.0% and 3.0% (inflation in 2025: 1.7%, 3.3%, 2.3% and 2.7%). Matching each market from January would cost −€92.2k in Italy, +€391.3k in Poland, +€102.3k in Germany and +€107.3k in Spain, +€508.6k in all, most of it in Kraków: the pay drift the outlook already sees there (section 5) is the market pulling.
+
+**And last year's market is a rough guide to next year's.** Carried forward at every quarter-end from 2001-Q4 to 2025-Q2 (95 runs, overlapping) and set against the four quarters that followed, it missed by a median of 0.9 points in Italy, 1.2 points in Poland, 0.9 points in Germany and 1.2 points in Spain. Priced on this payroll from January, the four together, keeping pace with the market costs −€1.33M to +€2.30M in FY2027 in nine years out of ten, and +€2.89M at worst (a forecast made at the end of 2021-Q4, before 2022's wage catch-up). It is small next to the hiring range of section 4, which is why the interval there holds pay still: hiring, not pay, decides where FY2027 lands.
+
+*Eurostat tables `lc_lci_lev` (hourly labour cost and the non-wage share, `B-S_X_O`), `lc_lci_r2_q` (wages and salaries index, `B-S`, change on the same quarter a year earlier, not seasonally adjusted; 2026-Q2 provisional) and `prc_hicp_aind` (HICP, all items). The model's non-wage share is employer contributions and TFR over loaded cost for the 30 June 2026 payroll; bonus counts as pay in both. Matching the market prices the difference between the market's growth and the review on gross pay with the entity's average on-cost, for six months; the range adds each quarter-end's miss, summed across the four countries before taking the 5th and 95th percentiles. `src/public_data.py`, refreshed by `src/fetch_eurostat.py`.*
+
+## 10. Recommendations
 
 1. **Set the FY2027 budget at the base case plus pay-equity remediation, €194.1M.** The first pay-transparency reports cover 2026 pay and are due in June 2027; gaps that are neither justified nor closed within six months lead to a joint pay assessment.
 2. **Control headcount by position, month by month.** The FY2026 overrun was volume, and actual FTE was already more than 2% above plan by August 2025.
@@ -164,8 +185,9 @@ The forecast gives everyone in an entity the same rise. Spent through a merit ma
 8. **Budget a range, not a point: €184.4M to €207.0M for FY2027.** Hiring pace, not attrition, decides where in it the year lands; review it with the monthly re-forecast.
 9. **Fund the cash, not the accrual.** Treasury should plan for €22.0M in Sep 2026 and up to €7.4M paid ahead of the P&L by Dec 2026; a monthly cash forecast built from a twelfth of the budget misses both.
 10. **Run the January 2027 review through a matrix, and budget pay equity separately.** The matrix reaches salaries low in their range for €11k a year more, but closes no more of the gender gap than compression would: the remediation scenario stays in the budget.
+11. **Ask the German payroll provider what is paid beyond statutory contributions, and price Kraków's review against its market.** Munich's on-costs sit 6.3 points below what German employers pay; matching Kraków's market from January costs €391k.
 
-## 10. Method and limits
+## 11. Method and limits
 
 - **Two engines, one answer.** Every figure is computed in pandas and again by live formulas in [the workbook](../deliverables/workforce_cost_model.xlsx); its Reconciliation sheet checks each pair, and CI recalculates the workbook with LibreOffice.
 - **Month-end population.** FTE and cost are counted on the payroll at each month end, from hire and exit dates.
