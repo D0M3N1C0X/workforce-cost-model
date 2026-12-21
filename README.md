@@ -1,7 +1,4 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="site-assets/cover-dark.png">
-  <img alt="What will next year's people cost be? €192.9M in FY2027's base case, with a 90% range of €184.4M to €207.0M, a floor on the uncertainty; the forecast 4.4% off nine months ahead when run through FY2026, against 6.4% for the budget and 4.9% for the last month carried forward; €9.9M over budget in FY2026." src="site-assets/cover-light.png">
-</picture>
+<a href="https://d0m3n1c0x.github.io/workforce-cost-model/simulator/"><img src="site-assets/cover.svg" alt="What will people cost next year? €192.9M in the base case, somewhere from €184.4M to €207.0M." width="100%"></a>
 
 <p align="center">
   <a href="https://d0m3n1c0x.github.io/workforce-cost-model/simulator/"><b>Try the scenario simulator</b></a> ·
