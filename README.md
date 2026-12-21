@@ -17,6 +17,10 @@
   <img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-6e6e73">
 </p>
 
+<!-- portfolio-status:start · generated from d0m3n1c0x.github.io/map/portfolio.json by tools/map.py; edit there, not here -->
+> **Status: synthetic demo.** The employer-cost rules are real and the workbook matches pandas. The payroll is invented, and one year of history is a short test for a forecast. Last checked: 21 December 2026.
+<!-- portfolio-status:end -->
+
 ## Why this matters
 
 People are most of the cost base, and the budget for them is usually a spreadsheet nobody can audit: an

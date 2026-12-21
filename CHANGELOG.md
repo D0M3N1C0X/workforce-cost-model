@@ -2,10 +2,12 @@
 
 What changed in each release. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [2.2.0] - 2026-12-21
 
 ### Added
 
+- **For contributors and first-time readers**: a status line in the README that says how far the project has been
+  tested, [CONTRIBUTING.md](CONTRIBUTING.md), issue forms and a pull request template.
 - **Checked against public data** (memo section 9, `src/public_data.py`, `src/fetch_eurostat.py`,
   `data/public/eurostat/`): the model set against Eurostat for the same four economies. On-costs sit below the
   measured non-wage share everywhere, by 0.9 to 3.2 points except Germany (6.3, of which ceilings explain 1.3): a
@@ -138,7 +140,7 @@ What changed in each release. Format: [Keep a Changelog](https://keepachangelog.
 
 First complete release: the Excel model, the CFO memo and the pipeline that reconciles them.
 
-[Unreleased]: https://github.com/D0M3N1C0X/workforce-cost-model/compare/v1.2.1...HEAD
+[2.2.0]: https://github.com/D0M3N1C0X/workforce-cost-model/releases/tag/v2.2.0
 [1.2.1]: https://github.com/D0M3N1C0X/workforce-cost-model/releases/tag/v1.2.1
 [1.2.0]: https://github.com/D0M3N1C0X/workforce-cost-model/releases/tag/v1.2.0
 [1.1.0]: https://github.com/D0M3N1C0X/workforce-cost-model/releases/tag/v1.1.0
