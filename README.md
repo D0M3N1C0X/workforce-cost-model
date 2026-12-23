@@ -199,7 +199,7 @@ The reconciliation check, the LibreOffice recalculation and the byte-stable work
   <img alt="Map of the portfolio with workforce-cost-model highlighted: takes from hr-people-analytics, pay-transparency-readiness-kit, excel-twin; gives to equal-value-pay-ranges, controlli-cedolini, strategic-workforce-plan, recruiting-funnel-analytics." src="https://d0m3n1c0x.github.io/map/img/workforce-cost-model-light.svg" width="100%">
 </picture></a>
 
-**On its own:** A people budget for Italy, Poland, Germany and Spain: what an employee really costs, last year's variance and next year's scenarios, with a CFO memo and a simulator.
+**On its own:** A people budget for Italy, Poland, Germany and Spain: what an employee really costs, last year's variance and next year's scenarios, with a CFO memo and a tool that budgets an employer's own staff list.
 **In the system:** It prices what the others decide: the kit's remediation, the plan's hires and the cost of a hire in recruiting.
 
 | | |
