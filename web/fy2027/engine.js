@@ -52,21 +52,6 @@ export function marginalRemediationCost(country, amount, roster, R, bonusTargets
   }, 0);
 }
 
-// ---- A client's roster: cells of country and department, with FTE and loaded cost per FTE ---------------------
-// rows: { country, department, fte, base (annual salary at full time), bonus (annual) }
-export function cellsFromRoster(rows, R) {
-  const cells = new Map();
-  for (const r of rows) {
-    const gross = r.base * r.fte + r.bonus;
-    const loaded = employerTotal(r.country, gross, r.base * r.fte, R);
-    const k = `${r.country}\u0000${r.department}`;
-    if (!cells.has(k)) cells.set(k, { country: r.country, department: r.department, fte: 0, cost: 0 });
-    const c = cells.get(k);
-    c.fte += r.fte; c.cost += loaded;
-  }
-  return [...cells.values()].map((c) => ({ ...c, rate: c.cost / c.fte }));
-}
-
 // ---- FY2027 month by month (model.forecast) -----------------------------------------------------------------------
 // cells: { country, department, fte, rate, attrition (a year), growth (a year) }
 // scenario: { attrition_x, replacement, growth_x, freeze_from, remediation_from, renewal (0/1), eur_pln }
@@ -250,15 +235,4 @@ export function monthly({ months, remediation }, p) {
       cost: sum(rows.map((r) => r.cost)) + sum(remediation.filter((r) => r.month === m).map((r) => r.remediation)) });
   }
   return out;
-}
-
-export function number(v, decimalComma) {
-  if (typeof v === "number") return v;
-  let t = String(v ?? "").replace(/[\s€$£%]|zł|PLN|EUR/gi, "");
-  if (t === "") return 0;
-  if (decimalComma) t = t.replace(/\./g, "").replace(",", ".");
-  else if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) t = t.replace(/,/g, "");
-  const n = Number(t);
-  if (Number.isNaN(n)) throw new Error(`not a number: "${v}"`);
-  return n;
 }

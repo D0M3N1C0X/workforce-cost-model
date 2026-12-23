@@ -1,4 +1,4 @@
-employee_id,country,department,fte,base_salary,bonus
-E001,IT,Sales,1.0,42000,3000
-E002,DE,Tech,0.8,68000,0
-E003,ES,Finance,1.0,39000,1500
+employee_id,country,department,level,hire_date,contract_end,fte,base_salary,bonus,other_costs
+E001,IT,Sales,L3,2019-03-01,,1.0,42000,3000,1200
+E002,IT,Operations,L2,2025-09-15,2027-06-30,0.8,29500,0,0
+E003,ES,Finance,L4,2021-11-02,,1.0,39000,1500,0

@@ -43,8 +43,8 @@ The model checks W11 on the Reconciliation sheet: no Polish full-time salary may
 
 ## Germany (2026)
 
-These rules price the Munich entity, and a client's own staff in the employer-cost calculator and the
-[simulator](https://d0m3n1c0x.github.io/workforce-cost-model/simulator/).
+These rules price the Munich entity, and an employer's own staff in the
+[People budget tool](https://d0m3n1c0x.github.io/workforce-cost-model/simulator/).
 
 | # | Rule used | Value | Source | Status |
 |---|---|---|---|---|
@@ -98,7 +98,11 @@ starts from the source.
 | W47 | Germany: pension contribution rate | 18.6%, unchanged | Federal Ministry of Labour and Federal Government, via search | Sources agree |
 | W48 | Germany: average additional health contribution, set by the Ministry of Health on 30 October 2026 | 2.9%, unchanged | Secondary reports of the ministry's notice | To verify |
 | W49 | Germany: long-term care general rate (the childless surcharge is paid by the employee alone) | 3.6%; a reform bill (cabinet draft of 30 September 2026) is in Parliament | Secondary reports of the cabinet draft | To verify |
-| W50 | Spain's 2027 maximum base and Italy's 2027 INPS rates and thresholds | not yet published on 3 December 2026 | BOE and INPS searched | Checked: not published |
+| W50 | Italy's 2027 INPS rates and thresholds | not yet published on 23 December 2026: the tool keeps 2026 | INPS searched | Checked: not published |
+| W51 | Spain from January 2027: MEI | 1.00%, of which 0.83% employer (RDL 46/2026 of 15 December) | [Garrigues](https://www.garrigues.com/es_ES/noticia/actualizan-bases-cotizacion-espana-2027) | Secondary; BOE not read |
+| W52 | Spain from January 2027: maximum base, and employer share of the solidarity contribution | €5,341.20 a month; 1.15%, 1.25% and 1.46% by band | Reports of the draft contribution order: [Afinom](https://afinom.es/bases-y-tipos-de-cotizacion-2027/), [Guiafiscal](https://guiafiscal.es/laboral/cotizaciones-seguridad-social/), [Escura](https://www.escura.com/es/subida-cotizaciones-2027-mei-cuota-solidaridad/) | Provisional until the order is published |
+| W53 | Italy: pension ceiling for people first insured after 1995 | €122,295 in 2026 | INPS circular 6/2026, [copy](https://ascom.bo.it/wp-content/uploads/2026/02/Allegato-1-CIRCO-23-26_Circolare-INPS-n.-6-del-30-01-2026.pdf) | Primary, from a copy |
+| W54 | Poland from January 2027: annual pension and disability ceiling | PLN 300,990 (M.P. 2026 item 1098); employer rates unchanged | [Finavi](https://finavi.pl/blog/30-krotnosc-zus-2027/) | Secondary |
 
 ## Pay transparency
 
@@ -125,4 +129,4 @@ sheet, and marked there in yellow where they move the result most.
 | W34 | EUR/PLN in the Cost pressure scenario | 4.00 (the base rate is W12) | Illustrative |
 | W35 | FY2027 closed months, July to October 2026 | Written by `src/ytd.py`: attrition × 1.5 in Customer Service, × 1.1 in Sales, × 0.85 in Tech; Tech hires 40% of planned growth; cost per FTE +1.2% in Poland, +0.4% in Germany | Synthetic |
 | W36 | Headcount plan, June 2027 against June 2026 | Customer Service −3%, Tech +10%, Sales +5%, other departments flat | Illustrative |
-| W32 | Starting values offered for a client's own staff in the simulator: leavers 12% a year, growth 2%, pay review 3% in Germany and Spain, cost per hire €5,000 in Germany and €3,000 in Spain | as stated | Illustrative, editable on the page |
+| W32 | Starting values in the People budget tool: no unplanned leavers until you enter a rate, all replaced after 2 months, cost per hire as W21 | as stated | Illustrative, editable on the page |

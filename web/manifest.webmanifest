@@ -1,0 +1,11 @@
+{
+  "name": "People budget",
+  "short_name": "People budget",
+  "description": "From the staff list to the year's budget: hires, raises, leavers and actuals, without uploading the file.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f5ef",
+  "theme_color": "#f2b41b",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

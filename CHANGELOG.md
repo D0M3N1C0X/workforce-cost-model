@@ -2,6 +2,32 @@
 
 What changed in each release. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+To be 3.0.0.
+
+### Added
+
+- **People budget tool** at the simulator's address: an employer loads its own staff list (Excel or CSV) and gets the
+  year's budget, month by month and by department. Seven sections: data, people, plan, budget, actuals, scenarios,
+  documents. Raises by country, department or level; hires; leavers; single people; hiring freeze; spending limit; four
+  scenarios; an approved budget; actuals and year-end outlook; a Word note, an Excel workbook and an accounting file.
+  Encrypted working file, works offline, English and Italian, light and dark.
+- `src/staff_plan.py`, the reference for its arithmetic, and `web/plan.js`, checked against it on 38,835 values. Each
+  budget month uses the rules of its own calendar year; the 2027 ones are in the register (W50 to W54).
+- Browser tests of the tool in CI.
+
+### Changed
+
+- The scenario simulator moved to `simulator/fy2027/` and runs on the sample company only; old links with `#costo`,
+  `#piano` or `#scenari` go there. Its starting values for a client's staff are gone with it.
+- `template_roster.csv` has level, hire date, contract end and other costs.
+
+### Fixed
+
+- CSV files saved by Excel in Windows encoding keep their accents.
+- The README quoted 1,696 workbook checks in one place and 1,704 in another: they are 1,704.
+
 ## [2.2.0] - 2026-12-21
 
 ### Added

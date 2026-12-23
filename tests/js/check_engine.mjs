@@ -1,7 +1,7 @@
-// Recomputes with web/engine.js every case the model computed, and exits with 1 at the first difference.
+// Recomputes with web/fy2027/engine.js every case the model computed, and exits with 1 at the first difference.
 import { readFileSync } from "node:fs";
-import { employerItems, employerTotal, marginalRemediationCost, cellsFromRoster, forecast, summary, outlook, plan, outlookSummary }
-  from "../../web/engine.js";
+import { employerItems, employerTotal, marginalRemediationCost, forecast, summary, outlook, plan, outlookSummary }
+  from "../../web/fy2027/engine.js";
 
 const V = JSON.parse(readFileSync(new URL("../fixtures/js_vectors.json", import.meta.url)));
 const close = (a, b) => (typeof b === "number" ? Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b)) : a === b);
@@ -73,12 +73,9 @@ for (const country of V.cfg.countries) {
   expect(close(marginalRemediationCost(country, amount, V.sample.remediation_roster, R, V.cfg.bonus_target), expected),
     country + " employee-level remediation");
 }
-const cells = cellsFromRoster(V.roster, R);
-expect(cells.length === V.cells.length, `roster: ${cells.length} cells vs ${V.cells.length}`);
-V.cells.forEach((e, i) => { for (const k of ["country", "department", "fte", "cost", "rate"]) expect(close(cells[i]?.[k], e[k]), `roster cell ${i} ${k}: ${cells[i]?.[k]} vs ${e[k]}`); });
 const parityChecks = checks;
 const method = readFileSync(new URL("../../docs/method.md", import.meta.url), "utf8");
 const docsMatch = method.includes(`${parityChecks.toLocaleString("en-US")} values`);
 if (!docsMatch) console.error("docs/method.md quotes a stale JavaScript parity count");
-console.log(`${parityChecks - failures} of ${parityChecks} values agree with the model in ${V.cases.length} scenarios, ${V.outlooks.length} outlooks and plans, ${V.costs.length} pay levels and a roster`);
+console.log(`${parityChecks - failures} of ${parityChecks} values agree with the model in ${V.cases.length} scenarios, ${V.outlooks.length} outlooks and plans, ${V.costs.length} pay levels`);
 process.exit(failures || !docsMatch ? 1 : 0);

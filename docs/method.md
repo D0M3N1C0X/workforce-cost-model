@@ -239,12 +239,12 @@ payroll provider and its review budget from a reward survey for the roles it hir
 
 ## Three engines, one answer
 
-A third engine runs in the browser: the [scenario simulator](https://d0m3n1c0x.github.io/workforce-cost-model/simulator/)
+A third engine runs in the browser: the [memo's scenarios](https://d0m3n1c0x.github.io/workforce-cost-model/simulator/fy2027/)
 recomputes `forecast()`, `summary()`, `outlook()`, `plan()` and `outlook_summary()` for any choice of levers, and
 what one employee costs in four countries (`src/employer_cost.py`). `tests/js/check_engine.mjs` compares it with the
-model on 43,156 values (thirteen scenarios, six outlooks and plans with different closed months, targets, time to hire
-and pay review months, 68 pay levels around every ceiling, a client-like roster) in CI. For a client's own staff no
-month has closed, so the outlook is the base case and the plan starts from July.
+model on 43,035 values (thirteen scenarios, six outlooks and plans with different closed months, targets, time to hire
+and pay review months, 68 pay levels around every ceiling) in CI. An
+employer's own staff has its own engine, below.
 
 - The pandas model and the workbook are built from the same `config.py`. The workbook holds no
   pasted results except the Python column of the Reconciliation sheet.
@@ -265,6 +265,29 @@ The one-page PDF brief is a rendered companion to `deliverables/brief.html`, not
 calculation source. Regenerate it with `python tools/render_brief.py`; the renderer enforces a
 single A4 page and records the HTML source hash in `deliverables/brief.pdf.sha256`.
 
+## An employer's own budget
+
+The [People budget tool](https://d0m3n1c0x.github.io/workforce-cost-model/simulator/) prices a real staff list person by person, because an employer knows
+who gets a raise and whose contract ends; the memo's model works by cells of country and department. The rules are
+written once in `src/staff_plan.py` and again in `web/plan.js`; `tests/js/check_plan.mjs` runs both on twenty invented
+employers (mixed calendars, part-timers, mid-month dates, freezes, ceilings) and compares every month of every cell.
+
+- **Each month follows its own calendar year.** A budget from July 2026 uses the 2026 ceilings until December and the
+  2027 ones after. Where 2027 is not published, 2026 stays (register, W50 to W54). Later years use the latest known.
+- **A month costs a twelfth of the yearly cost**, at the pay and the rules of that month, times the share of the
+  month's days the person is employed. Contributions are computed on annual pay against annual ceilings.
+- **Raises** apply to the people they name, in the order of their months; a new salary set for one person replaces the
+  earlier ones. Raises and hires dated on or before the staff list are ignored: they are already in it. People hired
+  during the year do not get raises.
+- **Unplanned leavers** are a yearly rate, by department if wanted: a twelfth of it each month takes the same share
+  off everyone's cost. The share replaced comes back at the same pay after the months to hire. People who leave on a
+  known date go in one by one instead.
+- **The bridge** adds one step at a time (rules, dates, raises, hires, leavers), so the steps add up exactly; a
+  different order would move a little between neighbours.
+- **Actuals** replace the forecast for a month only when every department with a cost in it has a figure, and the
+  months before it are closed. The open months keep the plan: the tool does not guess that an overrun continues.
+- **Recruiting cost** stays apart from payroll, as in the memo.
+
 ## Simplifications
 
 Stated here so a reviewer can judge them; each one is where a real budget would use payroll data.
@@ -278,8 +301,8 @@ Stated here so a reviewer can judge them; each one is where a real budget would 
   ignores that the fiscal year straddles two calendar years, and caps joiners and leavers on
   their annualised pay rather than on what they earned in the year. The cash view (above) re-times
   the contributions for the calendar-year cap; the accrual does not.
-- **A client's staff in the simulator** start from today's run-rate (today's FTE at today's loaded cost, for a
-  year), with one leavers rate and one growth rate for everyone: a snapshot carries no history.
+- **The Italian pension ceiling in the People budget tool** is one switch for everyone in Italy, off to begin with:
+  the file does not say who was first insured after 1995.
 - **Ceilings the model leaves out**, which overstate the cost of high earners a little: the German accident
   insurance is charged on all pay, while each Berufsgenossenschaft caps it at its own maximum annual earnings; the
   Italian IVS contribution has a ceiling for people first insured after 1995, and 0.50 points of it are offset

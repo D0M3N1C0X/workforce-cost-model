@@ -10,6 +10,7 @@ import time
 
 import build_brief
 import build_memo
+import build_tool
 import build_web
 import build_workbook
 import model
@@ -27,7 +28,8 @@ def main() -> None:
     build_brief.build(out)
     print("brief -> deliverables/brief.html (render the PDF with tools/render_brief.py)")
     build_web.write_inputs(out)
-    print(f"simulator -> web/inputs.json; {build_web.write_vectors(out)} cases for the JavaScript check")
+    print(f"simulator -> web/fy2027/inputs.json; {build_web.write_vectors(out)} cases for the JavaScript check")
+    build_tool.main(out)
     print(f"done in {time.perf_counter() - start:.1f}s")
 
 
