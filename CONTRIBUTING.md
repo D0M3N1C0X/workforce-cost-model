@@ -22,7 +22,8 @@ pip install -r requirements-dev.txt
 python src/run_all.py           # rebuild every output from the source files
 python src/deterministic.py --check deliverables/workforce_cost_model.xlsx
 pytest -q                       # the test suite
-node tests/js/check_engine.mjs
+node tests/js/check_engine.mjs && node tests/js/check_plan.mjs && node tests/js/check_staff.mjs
+npm ci && npx playwright install chromium && npm run test:e2e   # the tool in a browser
 pip install ruff==0.16.10 && ruff check .
 ```
 

@@ -34,6 +34,7 @@
    "ES_UNEMPLOYMENT": 0.055,
    "EUR_PLN": 4.2568,
    "IT_IVS": 0.2381,
+   "IT_MASSIMALE": 122295,
    "IT_OTHER": 0.06,
    "PL_ACCIDENT": 0.0167,
    "PL_CAP_PLN": 282600,
@@ -160,22 +161,6 @@
    "L4": 0.08,
    "L5": 0.12,
    "L6": 0.2
-  },
-  "client": {
-   "attrition": 0.12,
-   "growth": 0.02,
-   "merit": {
-    "IT": 0.025,
-    "PL": 0.05,
-    "DE": 0.03,
-    "ES": 0.03
-   },
-   "cost_per_hire": {
-    "IT": 4000,
-    "PL": 2500,
-    "DE": 5000,
-    "ES": 3000
-   }
   }
  },
  "sample": {

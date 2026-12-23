@@ -72,6 +72,16 @@ CAPS_2027 = {"DE_CAP_PENSION": 106_200,   # Sozialversicherungsrechengrößen-Ve
              "DE_CAP_HEALTH": 76_500,     # same, § 3 (6,375 a month)
              "PL_CAP_PLN": 300_990}       # M.P. 2026 poz. 1098 (30 x 10,033 PLN)
 
+# What changes on 1 January 2027, as known on 23 December 2026: read by the budget tool (web/), which prices each month
+# on the rules of its own calendar year. The memo and the workbook stay on one cap a year (CAPS_2027 above says why).
+# Spain: MEI and solidarity rates from RDL 46/2026; the maximum base and the employer's share of solidarity from the
+# draft contribution order, provisional until it is published (register W51-W54). Italy's 2027 figures are not out.
+CHANGES_2027 = {**CAPS_2027, "ES_CAP": 5_341.20 * 12, "ES_MEI": 0.0083,
+                "ES_SOLIDARITY": [(5_341.20 * 12, 0.0115), (5_875.32 * 12, 0.0125), (8_011.80 * 12, 0.0146)]}
+# Ceiling on the pension contribution of people first insured after 1995 (INPS circular 6/2026), 2026. The tool applies
+# it only when the user says so: the staff list does not tell who joined when, and leaving it out errs on the high side.
+IT_MASSIMALE = 122_295
+
 # Spain (2026, Orden PJC/297/2026): employer shares, Régimen General, open-ended contract.
 ES_COMMON = 0.2360       # contingencias comunes
 ES_MEI = 0.0075          # mecanismo de equidad intergeneracional
@@ -99,10 +109,8 @@ TIME_TO_HIRE = 2                     # months between a leaver and the backfill 
 # External recruitment and onboarding cost per hire - illustrative, set from the company's own data.
 COST_PER_HIRE = {"IT": 4000, "PL": 2500, "DE": 5000, "ES": 3000}
 
-# Starting values the simulator offers for a client's own staff, all editable on the page - illustrative.
-CLIENT_DEFAULTS = {"attrition": 0.12, "growth": 0.02,
-                   "merit": {"IT": 0.025, "PL": 0.050, "DE": 0.030, "ES": 0.030},
-                   "cost_per_hire": {"IT": 4000, "PL": 2500, "DE": 5000, "ES": 3000}}
+# Starting values the budget tool offers for a client's own staff, all editable on the page - illustrative.
+CLIENT_DEFAULTS = {"turnover": 0.0, "replace": 1.0, "lag": TIME_TO_HIRE, "cost_per_hire": COST_PER_HIRE}
 
 # Pay-equity remediation: the upper-bound annual cost of closing flagged category gaps,
 # from pay-transparency-readiness-kit (tableau/categories.csv at commit 95cdf8e).

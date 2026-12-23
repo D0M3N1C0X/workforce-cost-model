@@ -42,7 +42,30 @@ jobs:
       - name: Tests
         run: pytest -q
       - name: The simulator gives the same results as the model
-        run: node tests/js/check_engine.mjs
+        run: |
+          node tests/js/check_engine.mjs
+          node tests/js/check_plan.mjs
+          node tests/js/check_staff.mjs
+
+  browser:
+    # The People budget tool in a real browser, on invented staff lists.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-test-results
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
 
   workbook:
     # The full model, recalculated by a real spreadsheet engine and checked against pandas.

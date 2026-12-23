@@ -1,7 +1,7 @@
 """
-Writes what the scenario simulator needs (web/inputs.json, a roster template) and the cases its JavaScript is
+Writes what the scenario simulator needs (web/fy2027/inputs.json) and the cases its JavaScript is
 checked against (tests/fixtures/js_vectors.json), each computed here by the model. tests/js/check_engine.mjs
-recomputes them with web/engine.js and fails at the first difference.
+recomputes them with web/fy2027/engine.js and fails at the first difference.
 """
 import json
 import random
@@ -13,7 +13,7 @@ import config as C
 import employer_cost as E
 import model
 
-WEB = C.ROOT / "web"
+WEB = C.ROOT / "web" / "fy2027"
 VECTORS = C.ROOT / "tests" / "fixtures" / "js_vectors.json"
 NAMES = ["name", "attrition_x", "replacement", "growth_x", "freeze_from", "remediation_from", "renewal", "eur_pln"]
 CLOSED = ["country", "department", "month", "fte", "leavers", "hires", "cost"]
@@ -52,7 +52,7 @@ def cfg() -> dict:
             "time_to_hire": C.TIME_TO_HIRE, "cost_per_hire": C.COST_PER_HIRE, "eur_pln": C.EUR_PLN,
             "renewal": {c: list(v) for c, v in C.RENEWAL.items()}, "plan_target": C.PLAN_TARGET,
             "scenarios": [dict(zip(NAMES, s, strict=True)) for s in C.SCENARIOS],
-            "bonus_target": C.BONUS_TARGET, "client": C.CLIENT_DEFAULTS}
+            "bonus_target": C.BONUS_TARGET}
 
 
 def write_inputs(out: dict) -> None:
@@ -65,10 +65,6 @@ def write_inputs(out: dict) -> None:
     ) + "\n ]"
     payload = payload.replace('"sample": {', '"sample": {\n  "remediation_roster": ' + compact_roster + ",", 1)
     (WEB / "inputs.json").write_text(payload + "\n", encoding="utf-8")
-    pd.DataFrame([["E001", "IT", "Sales", 1.0, 42000, 3000], ["E002", "DE", "Tech", 0.8, 68000, 0],
-                  ["E003", "ES", "Finance", 1.0, 39000, 1500]],
-                 columns=["employee_id", "country", "department", "fte", "base_salary", "bonus"]).to_csv(
-        WEB / "template_roster.csv", index=False)
 
 
 @contextmanager
@@ -135,21 +131,9 @@ def write_vectors(out: dict, n: int = 8, seed: int = 27) -> int:
                                          C.DE_CAP_HEALTH, 80_000, 91_821.6, 95_000, C.DE_CAP_PENSION,
                                          C.PL_CAP_PLN / C.EUR_PLN, 70_000.5, 150_000, 400_000]})
     costs = [[c, g, E.items(c, g, g * 0.9), E.total(c, g, g * 0.9)] for c in E.COUNTRIES for g in grid]
-    # a client's roster: the cells the simulator builds from it
-    src = pd.read_csv(C.SOURCE_EMPLOYEES).sample(400, random_state=seed).reset_index(drop=True)
-    roster = pd.DataFrame({"country": src["country"], "department": src["department"], "fte": src["fte"],
-                           "base": src["base_salary_eur"], "bonus": (src["base_salary_eur"] * 0.05).round(2)})
-    roster["gross"] = roster["base"] * roster["fte"] + roster["bonus"]
-    roster["loaded"] = [E.total(c, g, b * f) for c, g, b, f in zip(roster["country"], roster["gross"], roster["base"],
-                                                                   roster["fte"], strict=True)]
-    cells = roster.groupby(["country", "department"], sort=False).agg(fte=("fte", "sum"), cost=("loaded", "sum"))
-    cells["rate"] = cells["cost"] / cells["fte"]
     VECTORS.parent.mkdir(exist_ok=True)
-    people = roster[["country", "department", "fte", "base", "bonus"]].to_dict("records")
     VECTORS.write_text(json.dumps({"cfg": cfg(), "sample": sample(out), "cases": cases, "outlooks": outlooks,
-                                   "costs": costs,
-                                   "roster": people,
-                                   "cells": cells.reset_index().to_dict("records")},
+                                   "costs": costs},
                                   ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     return len(cases)
 
@@ -157,7 +141,7 @@ def write_vectors(out: dict, n: int = 8, seed: int = 27) -> int:
 def main() -> None:
     out = model.run()
     write_inputs(out)
-    print(f"simulator -> web/inputs.json; {write_vectors(out)} cases -> tests/fixtures/js_vectors.json")
+    print(f"simulator -> web/fy2027/inputs.json; {write_vectors(out)} cases -> tests/fixtures/js_vectors.json")
 
 
 if __name__ == "__main__":

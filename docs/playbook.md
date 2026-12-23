@@ -57,8 +57,9 @@ the forms in [templates/](../templates/).
 
 ## Adapting it to your organisation
 
-- **Your staff.** The [simulator](https://d0m3n1c0x.github.io/workforce-cost-model/simulator/) prices a client's own
-  roster in the browser, without uploading it.
+- **Your staff.** The [People budget tool](https://d0m3n1c0x.github.io/workforce-cost-model/simulator/) turns your own staff
+  list into the year's budget in the browser, without uploading it: raises, hires, leavers, scenarios, then actuals
+  against the budget you approved.
 - **Your settings.** Drivers and scenarios in `src/config.py`; the payroll calendar (`BONUS_MONTH`, `EXTRA_MONTHS`,
   `CONTRIBUTION_LAG`) in `src/cash.py`.
 - **Without code.** The Excel workbook recalculates every figure from the roster and the Settings sheet.

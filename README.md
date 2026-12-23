@@ -1,7 +1,7 @@
 <a href="https://d0m3n1c0x.github.io/workforce-cost-model/simulator/"><img src="site-assets/cover.svg" alt="What will people cost next year? €192.9M in the base case, somewhere from €184.4M to €207.0M." width="100%"></a>
 
 <p align="center">
-  <a href="https://d0m3n1c0x.github.io/workforce-cost-model/simulator/"><b>Try the scenario simulator</b></a> ·
+  <a href="https://d0m3n1c0x.github.io/workforce-cost-model/simulator/"><b>Budget your own staff</b></a> ·
   <a href="https://d0m3n1c0x.github.io/workforce-cost-model/">Read the CFO memo</a> ·
   <a href="https://github.com/D0M3N1C0X/workforce-cost-model/raw/main/deliverables/workforce_cost_model.xlsx">Excel model</a>
 </p>
@@ -54,22 +54,27 @@ meeting (PDF)](deliverables/brief.pdf)**: five decisions, with the figures behin
 
 <img alt="Volume explains the FY2026 overrun" src="reports/figures/02_variance_bridge.svg" width="100%">
 
-## Run your own scenarios
+## Budget your own staff
 
-The simulator moves the levers a budget meeting argues about (leavers, backfills, growth, a hiring freeze, the pay
-review, collective renewals, the zloty, closing pay gaps) and shows FY2027 month by month, the bridge from last year
-and the sentence for the CFO, with up to five scenarios side by side. A second view rolls the year forward from the
-closed months and turns a headcount target into hires a month. It runs on the sample company or on a client's own staff list, which never
-leaves the computer, and it also tells you what one employee costs in Italy, Poland, Germany and Spain, item by item.
+Load the staff list (Excel or CSV) and get the year's people budget: every month, every department, with each
+country's employer contributions and ceilings. Add raises, hires, leavers and changes to single people, compare up to
+four scenarios, approve one as the budget, then enter the actuals and see where the year is heading. The note for
+finance (Word), the workbook (Excel) and a file for accounting come out ready. **The staff list never leaves the
+browser**, and your work is saved in a file encrypted with your password. It covers Italy, Poland, Germany and Spain
+with their rules, and any other country at a rate you enter. English and Italian; free, no account.
 
-<p align="center"><a href="https://d0m3n1c0x.github.io/workforce-cost-model/simulator/"><img alt="The scenario simulator: a hiring freeze against the base case, FY2027 month by month, then the outlook after October with the hires the plan takes, then what one employee costs in four countries." src="site-assets/tool.webp" width="100%"></a></p>
+<p align="center"><a href="https://d0m3n1c0x.github.io/workforce-cost-model/simulator/"><img alt="The People budget tool on the sample company: the cost of the year, the sentence for finance, each month and what moves it." src="site-assets/tool.webp" width="100%"></a></p>
+
+The memo's own scenarios, with the levers a budget meeting argues about and what one employee costs in four countries,
+stay on [their page](https://d0m3n1c0x.github.io/workforce-cost-model/simulator/fy2027/).
 
 ## What you get
 
 | Deliverable | For | What is in it |
 |---|---|---|
 | [`workforce_cost_model.xlsx`](deliverables/workforce_cost_model.xlsx) | the finance team | Twenty-one sheets: dashboard with a scenario picker, scenario summary and bridge, the FY2027 outlook against budget, FY2026 variance, actuals and budget, FY2027 drivers, one forecast sheet per scenario, the closed months of FY2027, the outlook and the headcount plan month by month, the backtest of the forecast and the FY2027 range, the employee roster, settings and a reconciliation sheet. **Every figure is a live formula, reconciled on 1704 checks**: change a contribution rate, an attrition multiplier or a hiring-freeze month and the model recalculates. |
-| [Scenario simulator](https://d0m3n1c0x.github.io/workforce-cost-model/simulator/) | the HR business partner and finance, in the budget meeting | Levers for leavers, backfills, growth, a hiring freeze, the pay review, collective renewals, the zloty and closing pay gaps; FY2027 month by month, the bridge and the sentence for the CFO; up to five scenarios side by side; an Excel download; the outlook after the closed months and the hires a month a headcount target takes. Runs on the sample company or on a client's own staff list, and **the file never leaves the computer**. Also: what one employee costs in Italy, Poland, Germany and Spain, item by item. English and Italian. |
+| [People budget tool](https://d0m3n1c0x.github.io/workforce-cost-model/simulator/) | HR and finance, on their own staff list | Staff list in, budget out: checks the file, prices every person with the contributions of the year each month falls in, plans raises, hires, leavers and single people, compares four scenarios, follows actuals against the approved budget, writes the note (Word), the workbook (Excel) and the accounting file. **The file never leaves the computer.** English and Italian. |
+| [The memo's scenarios](https://d0m3n1c0x.github.io/workforce-cost-model/simulator/fy2027/) | the budget meeting on the sample company | Levers for leavers, backfills, growth, a hiring freeze, the pay review, renewals, the zloty and closing pay gaps; the outlook and the hires a headcount target takes; what one employee costs in four countries, item by item. |
 | [`cfo_memo.md`](reports/cfo_memo.md) | the finance director | Answer first: where the FY2026 budget went, what an employee costs in each country, FY2027 under five scenarios, how far the forecast can be trusted, the outlook after October against budget, the headcount plan, payroll cash month by month, the January pay review through a merit matrix, ten recommendations, method and limits. |
 | [One-page brief](deliverables/brief.pdf) | the budget meeting | Five decisions on one A4 page: the budget as a range, position control, pay drift, the plan's searches, the cash calendar; built from the model, so it cannot disagree with the memo. |
 | [`docs/playbook.md`](docs/playbook.md) · [`templates/`](templates/) | FP&A, HR controller, HR business partner | The people-cost year month by month, how to read each result, the CFO's questions, pitfalls; four forms in English and Italian. |
@@ -83,7 +88,7 @@ leaves the computer, and it also tells you what one employee costs in Italy, Pol
 | FP&A lead | the [playbook](docs/playbook.md): the year, month by month | the [workbook](deliverables/workforce_cost_model.xlsx) and the [re-forecast pack](templates/en/monthly-reforecast-pack.md) |
 | Treasury | memo section 7 and [`payroll_cash.csv`](reports/payroll_cash.csv) | the [payroll cash calendar](templates/en/payroll-cash-calendar.md) |
 | HR controller or payroll | the [verification register](docs/verification.md): every rate, its source, status and date | replace the illustrative rates with the payroll provider's |
-| HR business partner | the [simulator](https://d0m3n1c0x.github.io/workforce-cost-model/simulator/) on your own staff list | the [position request](templates/en/position-control-request.md) |
+| HR business partner | the [People budget tool](https://d0m3n1c0x.github.io/workforce-cost-model/simulator/) on your own staff list | the [position request](templates/en/position-control-request.md) |
 | Italian-speaking teams | the forms in [templates/it/](templates/it/) | |
 
 ## The judgement calls
@@ -116,7 +121,7 @@ Every formula and simplification is in [docs/method.md](docs/method.md).
 
 | | |
 |---|---|
-| **Three engines, one answer** | pandas, the Excel model's live formulas (reconciled on 1696 checks, recalculated in CI by LibreOffice) and the browser simulator (checked against the model on 43,152 values) |
+| **Three engines, one answer** | pandas, the Excel model's live formulas (reconciled on 1704 checks, recalculated in CI by LibreOffice) and the browser (the memo's scenarios checked on 43,035 values, the People budget tool on 38,835) |
 | **Every rate sourced** | a [verification register](docs/verification.md) with the source, its status and the date each rate and ceiling was read |
 | **A client-ready workbook** | inputs in blue, formulas in black, key assumptions in yellow, one Settings sheet, a scenario picker, no dynamic arrays |
 | **Reproducible** | one command rebuilds every output; CI fails if a rebuilt file differs from the committed one |
@@ -147,7 +152,10 @@ pip install -r requirements.txt
 python src/run_all.py        # a few seconds
 pip install -r requirements-dev.txt
 pytest                       # includes a sample workbook calculated in pure Python
-node tests/js/check_engine.mjs   # the simulator against the model
+node tests/js/check_engine.mjs   # the memo's scenarios against the model
+node tests/js/check_plan.mjs     # the People budget tool against src/staff_plan.py
+node tests/js/check_staff.mjs    # reading staff lists and actuals
+npm ci && npx playwright install chromium && npm run test:e2e   # the tool in a real browser
 ```
 
 The reconciliation check, the LibreOffice recalculation and the byte-stable workbook come from
@@ -158,6 +166,8 @@ The reconciliation check, the LibreOffice recalculation and the byte-stable work
 ├── src/
 │   ├── config.py                every rate, cap and assumption, with its source
 │   ├── model.py                 roster, actuals, budget, variance, forecast, bridge, outlook, plan
+│   ├── staff_plan.py            an employer's own budget, person by person
+│   ├── build_tool.py            the tool's rules, sample company and test cases
 │   ├── ytd.py                   the closed months of FY2027 (synthetic)
 │   ├── backtest.py              the forecast run as if before the months it forecasts, and its interval
 │   ├── build_workbook.py        the Excel model and its reconciliation sheet
@@ -172,6 +182,7 @@ The reconciliation check, the LibreOffice recalculation and the byte-stable work
 │   └── run_all.py               the whole pipeline
 ├── deliverables/                the workbook and the one-page brief
 ├── reports/                     the memo, its HTML page, figures and payroll_cash.csv
+├── web/                         the People budget tool; fy2027/ holds the memo's scenarios
 ├── docs/                        method, playbook and verification register
 ├── templates/                   four forms, English and Italian
 ├── tools/render_brief.py        renders the brief to one A4 page (needs Playwright)
