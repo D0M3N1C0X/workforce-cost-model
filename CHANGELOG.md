@@ -4,7 +4,9 @@ What changed in each release. Format: [Keep a Changelog](https://keepachangelog.
 
 ## [Unreleased]
 
-To be 3.0.0.
+## [3.0.0] - 2026-12-23
+
+A major version because the simulator's address now opens a different tool.
 
 ### Added
 
@@ -166,6 +168,7 @@ To be 3.0.0.
 
 First complete release: the Excel model, the CFO memo and the pipeline that reconciles them.
 
+[3.0.0]: https://github.com/D0M3N1C0X/workforce-cost-model/releases/tag/v3.0.0
 [2.2.0]: https://github.com/D0M3N1C0X/workforce-cost-model/releases/tag/v2.2.0
 [1.2.1]: https://github.com/D0M3N1C0X/workforce-cost-model/releases/tag/v1.2.1
 [1.2.0]: https://github.com/D0M3N1C0X/workforce-cost-model/releases/tag/v1.2.0
