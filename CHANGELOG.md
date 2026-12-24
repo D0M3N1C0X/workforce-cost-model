@@ -4,6 +4,11 @@ What changed in each release. Format: [Keep a Changelog](https://keepachangelog.
 
 ## [Unreleased]
 
+### Added
+
+- **One staff list for every HR tool**: load it here or on [its own page](https://d0m3n1c0x.github.io/staff/), keep it on the device locked
+  with a password, and the budget, workforce plan and pay gap tools find it. It is deleted after 90 days.
+
 ## [3.0.0] - 2026-12-23
 
 A major version because the simulator's address now opens a different tool.
