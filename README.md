@@ -61,7 +61,8 @@ country's employer contributions and ceilings. Add raises, hires, leavers and ch
 four scenarios, approve one as the budget, then enter the actuals and see where the year is heading. The note for
 finance (Word), the workbook (Excel) and a file for accounting come out ready. **The staff list never leaves the
 browser**, and your work is saved in a file encrypted with your password. It covers Italy, Poland, Germany and Spain
-with their rules, and any other country at a rate you enter. English and Italian; free, no account.
+with their rules, and any other country at a rate you enter. English and Italian; free, no account. The staff list can be
+[loaded once](https://d0m3n1c0x.github.io/staff/) for every HR tool: it waits on your device, locked with a password.
 
 <p align="center"><a href="https://d0m3n1c0x.github.io/workforce-cost-model/simulator/"><img alt="The People budget tool on the sample company: the cost of the year, the sentence for finance, each month and what moves it." src="site-assets/tool.webp" width="100%"></a></p>
 

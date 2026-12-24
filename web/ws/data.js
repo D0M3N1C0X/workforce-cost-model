@@ -1,6 +1,8 @@
 // Section 1: the staff file, its columns, the year, the employer's own rates and the check.
 import { readTable, matchColumns, savedMapping, rememberMapping, parseCsv } from "../design/table.js";
 import { readStaff } from "../staff.js";
+import { view } from "../shelf/shelf.js";
+import { shelfStrip } from "../shelf/strip.js";
 
 const FIELDS = [
   ["employee_id", false, ["matricola", "id", "codice dipendente", "employee number", "personnel number", "worker id", "numero", "personalnummer", "id empleado", "nr ewidencyjny"]],
@@ -16,7 +18,7 @@ const FIELDS = [
   ["contract_end", false, ["scadenza", "scadenza contratto", "data scadenza", "fine contratto", "contract end date", "end date", "data fine", "termination date", "exit date", "data cessazione", "vertragsende", "fecha fin"]],
 ].map(([key, required, aliases]) => ({ key, required, aliases }));
 const SHARE = new Set(["IT_IVS", "IT_OTHER", "PL_ACCIDENT", "PPK_PARTICIPATION", "DE_HEALTH_EXTRA", "DE_U2", "DE_ACCIDENT", "ES_UNEMPLOYMENT", "ES_ACCIDENT"]);
-let editColumns = false;
+let editColumns = false, strip;
 
 export function reread(A) {
   const { S } = A;
@@ -54,6 +56,28 @@ export function start(A) {
     A.approve();
     A.go("budget");
   });
+  shelf(A);
+}
+
+// The staff list kept on this device for all the HR tools: people who have left stay out, and the pay is read the way
+// the person already said.
+const SHARED = ["multiplier", "paid", "country", "pln", "eurPln", "own", "flat"];
+function shelf(A) {
+  strip = shelfStrip({ at: A.$("shelf"), i18n: A.i18n,
+    current: () => A.S.file && { table: A.S.file, name: A.S.file.name, company: A.S.company, mapping: A.S.mapping, sample: A.S.sample, answers: Object.fromEntries(SHARED.map((k) => [k, A.S.settings[k]])) },
+    use: (list) => {
+      const v = view(list, { keys: FIELDS.map((f) => f.key), others: false }), from = v.answers;
+      A.reset();
+      A.S.company = A.$("company").value = v.company || A.S.company;
+      A.S.file = { name: v.name, ...v.table };
+      A.S.mapping = v.mapping;
+      for (const k of SHARED) if (from[k] !== undefined && !(k === "eurPln" && !(from[k] > 0))) A.S.settings[k] = A.copy(from[k]);
+      editColumns = false;
+      A.fail("");
+      A.changed(true);
+      A.render();
+      A.$("data-steps").scrollIntoView({ block: "start", behavior: "smooth" });
+    } });
 }
 
 const options = (list, value) => list.map(([v, label]) => `<option value="${v}" ${String(v) === String(value) ? "selected" : ""}>${label}</option>`).join("");
@@ -63,6 +87,7 @@ export function render(A) {
   $("staff-name").textContent = S.file ? `${S.file.name} · ${A.n(S.file.rows.length)}` : "";
   $("drop-staff").classList.toggle("is-done", Boolean(S.file));
   $("sample-note").hidden = !S.sample;
+  strip.refresh();
   if (!S.file) { $("data-steps").innerHTML = ""; return; }
   const missing = FIELDS.filter((f) => f.required && !S.mapping[f.key]), edit = editColumns || missing.length;
   const field = (id, label, control, sub = "") => `<div class="s-field"><label for="${id}">${esc(label)}</label>${control}${sub ? `<small>${esc(sub)}</small>` : ""}</div>`;
