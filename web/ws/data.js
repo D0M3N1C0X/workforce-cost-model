@@ -1,6 +1,6 @@
 // Section 1: the staff file, its columns, the year, the employer's own rates and the check.
 import { readTable, matchColumns, savedMapping, rememberMapping, parseCsv } from "../design/table.js";
-import { readStaff } from "../staff.js";
+import { KEYS, SHARED, answered, read } from "../summary.js";
 import { view } from "../shelf/shelf.js";
 import { shelfStrip } from "../shelf/strip.js";
 
@@ -23,8 +23,7 @@ let editColumns = false, strip;
 export function reread(A) {
   const { S } = A;
   if (!S.file || FIELDS.some((f) => f.required && !S.mapping[f.key])) { A.staff = null; return; }
-  const s = S.settings;
-  A.staff = readStaff(S.file, S.mapping, { country: s.country, multiplier: s.multiplier, paid: s.paid, eurPln: s.pln ? s.eurPln : 0, flat: s.flat, exclude: new Set(S.exclude) });
+  A.staff = read(S.file, S.mapping, S.settings, S.exclude);
 }
 
 function take(A, table, name) {
@@ -61,17 +60,16 @@ export function start(A) {
 
 // The staff list kept on this device for all the HR tools: people who have left stay out, and the pay is read the way
 // the person already said.
-const SHARED = ["multiplier", "paid", "country", "pln", "eurPln", "own", "flat"];
 function shelf(A) {
   strip = shelfStrip({ at: A.$("shelf"), i18n: A.i18n,
     current: () => A.S.file && { table: A.S.file, name: A.S.file.name, company: A.S.company, mapping: A.S.mapping, sample: A.S.sample, answers: Object.fromEntries(SHARED.map((k) => [k, A.S.settings[k]])) },
     use: (list) => {
-      const v = view(list, { keys: FIELDS.map((f) => f.key), others: false }), from = v.answers;
+      const v = view(list, { keys: KEYS, others: false });
       A.reset();
       A.S.company = A.$("company").value = v.company || A.S.company;
       A.S.file = { name: v.name, ...v.table };
       A.S.mapping = v.mapping;
-      for (const k of SHARED) if (from[k] !== undefined && !(k === "eurPln" && !(from[k] > 0))) A.S.settings[k] = A.copy(from[k]);
+      answered(A.S.settings, v.answers);
       editColumns = false;
       A.fail("");
       A.changed(true);
