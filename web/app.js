@@ -3,6 +3,7 @@
 import { createI18n } from "./design/i18n.js";
 import { download, clearMappings } from "./design/table.js";
 import { run, bridge, withActuals, total, byMonth, monthOf, onCosts, rulesFor, ALL } from "./plan.js";
+import * as sum from "./summary.js";
 import { TEXT } from "./text.js";
 import * as wf from "./workfile.js";
 import * as data from "./ws/data.js";
@@ -22,14 +23,8 @@ const i18n = createI18n(TEXT, "en"), t = i18n.t, $ = (id) => document.getElement
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const copy = (x) => JSON.parse(JSON.stringify(x));
 
-const emptyPlan = (name) => ({ name, raises: [], hires: [], changes: {}, freeze: 0,
-  turnover: { rate: CFG.client.turnover, rates: {}, replace: CFG.client.replace, lag: CFG.client.lag } });
-function fresh() {
-  const now = new Date(), year = now.getFullYear() + (now.getMonth() >= 6 ? 1 : 0);
-  return { company: "", sample: false, file: null, mapping: {}, exclude: [], scenarios: [emptyPlan(t("scBase"))], current: 0, cap: null, approved: null, actuals: {},
-    settings: { start: [year, 1], snapshot: 0, multiplier: 1, paid: false, country: "IT", pln: false, eurPln: CFG.rules[2026].EUR_PLN, itCap: false, bonusFollows: true,
-      own: {}, flat: {}, costPerHire: { ...CFG.client.cost_per_hire } } };
-}
+const emptyPlan = (name) => sum.emptyPlan(CFG, name);
+const fresh = () => ({ company: "", sample: false, file: null, mapping: {}, exclude: [], scenarios: [emptyPlan(t("scBase"))], current: 0, cap: null, approved: null, actuals: {}, settings: sum.settings(CFG) });
 
 const A = { CFG, i18n, t, $, esc, copy, download, emptyPlan, S: null, staff: null, view: "data" };
 A.S = fresh();
@@ -59,11 +54,7 @@ A.fail = (text) => { const m = $("error"); m.textContent = text || ""; m.classNa
 
 // ---- the budget ---------------------------------------------------------------------------------------------------
 A.plan = () => A.S.scenarios[A.S.current];
-A.year = () => {
-  const s = A.S.settings, own = { ...s.own, FLAT: s.flat, EUR_PLN: s.eurPln };
-  if (s.itCap) own.IT_CAP = CFG.it_cap;
-  return { start: s.start, snapshot: s.snapshot, overrides: own, cost_per_hire: s.costPerHire, bonus_follows: s.bonusFollows };
-};
+A.year = () => sum.yearOf(A.S.settings, CFG);
 A.departments = () => [...new Set([...(A.staff?.people ?? []).map((p) => p.department), ...A.plan().hires.map((h) => h.department)])].filter(Boolean).sort((a, b) => a.localeCompare(b));
 A.countries = () => [...new Set([...(A.staff?.people ?? []).map((p) => p.country), ...A.plan().hires.map((h) => h.country)])].sort((a, b) => a.localeCompare(b));
 A.oneHire = (h) => {
