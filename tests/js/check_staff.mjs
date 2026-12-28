@@ -1,7 +1,7 @@
 // Reads staff lists and actuals the way employers export them, and checks what the tool understands.
 import assert from "node:assert/strict";
 import { decodeText, parseCsv } from "../../web/design/table.js";
-import { countryOf, dateReader, number, readActuals, readStaff } from "../../web/staff.js";
+import { countryOf, readActuals, readStaff } from "../../web/staff.js";
 
 const how = { country: "IT", multiplier: 1, paid: false, eurPln: 0, flat: {}, exclude: new Set() };
 const all = { employee_id: "id", country: "country", department: "dep", fte: "fte", base_salary: "pay", bonus: "bonus", hire_date: "from", contract_end: "to" };
@@ -10,20 +10,20 @@ const codes = (r) => r.issues.map((i) => i.code);
 let n = 0;
 const test = (name, fn) => { try { fn(); n++; } catch (e) { console.error(`failed: ${name}\n${e.message}`); process.exitCode = 1; } };
 
-test("numbers as Italians, Poles and Americans write them", () => {
-  assert.equal(number("32.500,50 €", true), 32500.5);
-  assert.equal(number("32 500,50 zł", true), 32500.5);
-  assert.equal(number("32,500.50", false), 32500.5);
-  assert.equal(number("1'200.5", false), 1200.5);
-  assert.ok(Number.isNaN(number("n/a", false)));
+test("pay and part-time as Italians, Poles and Americans write them, each column on its own", () => {
+  const read = (rows, decimalComma) => { const r = readStaff(file(rows, { decimalComma }), all, how); assert.deepEqual(codes(r).filter((c) => c === "notNumber" || c === "badFte"), []); return r.people.map((p) => [p.base, p.fte]); };
+  assert.deepEqual(read([{ pay: "32.500,50 €", fte: "0,8" }, { pay: "32 500,50 zł", fte: "100%" }], true), [[32500.5, 0.8], [32500.5, 1]]);
+  assert.deepEqual(read([{ pay: "32,500.50" }, { pay: "1'200.5" }], false), [[32500.5, 1], [1200.5, 1]]);
+  assert.deepEqual(read([{ pay: "32.500,50", fte: "0.8" }, { pay: "30.000", fte: "1.000" }], true), [[32500.5, 0.8], [30000, 1]], "a share written with a point in a file with commas");
+  assert.ok(codes(readStaff(file([{ pay: "n/a" }]), all, how)).includes("notNumber"));
 });
 test("countries in several languages", () => assert.deepEqual(["Italia", "PL", "Deutschland", "España", "France"].map(countryOf), ["IT", "PL", "DE", "ES", "France"]));
 test("dates: the day comes first unless the column says otherwise", () => {
-  assert.equal(dateReader(["03/04/2027"])("03/04/2027"), "2027-04-03");
-  assert.equal(dateReader(["03/14/2027"])("03/04/2027"), "2027-03-04");
-  assert.equal(dateReader([])("31.12.9999"), null);
-  assert.equal(dateReader([])("31/02/2027"), undefined);
-  assert.equal(dateReader([])("2027-06-30 00:00:00"), "2027-06-30");
+  const starts = (...from) => readStaff(file(from.map((x) => ({ from: x }))), all, how).people.map((p) => p.start);
+  assert.deepEqual(starts("03/04/2027"), ["2027-04-03"]);
+  assert.deepEqual(starts("03/14/2027", "03/04/2027"), ["2027-03-14", "2027-03-04"]);
+  assert.deepEqual(starts("31.12.9999", "2027-06-30 00:00:00", "1 marzo 2027"), [null, "2027-06-30", "2027-03-01"]);
+  assert.ok(codes(readStaff(file([{ from: "31/02/2027" }]), all, how)).includes("badDate"));
 });
 test("a clean file", () => {
   const r = readStaff(file([{}, { fte: "80", country: "Polska" }]), all, how);
